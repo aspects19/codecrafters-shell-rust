@@ -6,6 +6,6 @@ fn main() {
     let mut command= String::new();
     print!("$ ");
     io::stdin().read_line(&mut command).unwrap();
-    print!("{}: command not found", command.trim());
+    print!("{}\n{}: command not found", command.trim(), command.trim());
     io::stdout().flush().unwrap();
 }
