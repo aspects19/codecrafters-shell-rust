@@ -14,8 +14,8 @@ fn main() {
             println!("{}", &command[5..])
         } else if command.starts_with("type") {
             // for command in []
-            let command = &command[5..];
-            if command.trim() == "echo" || command =="exit" || command == "type" {// ||  "exit", "type"
+            let command = &command[5..].trim();
+            if *command == "echo" || *command =="exit" || *command == "type" {// ||  "exit", "type"
                 println!("{} is a shell builtin", command.trim())
             } else {
                 println!("{}: not found", command.trim())
