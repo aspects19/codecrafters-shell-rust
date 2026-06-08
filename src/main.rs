@@ -10,9 +10,15 @@ fn main() {
         io::stdin().read_line(&mut command).unwrap();
         if command.trim() == "exit" {
             break
-        } else if command.trim().starts_with("echo")  {
-            if let Some((_first, rest)) = command.split_once(" ") {
-                print!("{}", rest);
+        } else if command.starts_with("echo")  {
+            println!("{}", &command[5..])
+        } else if command.starts_with("type") {
+            // for command in []
+            let command = &command[5..];
+            if command.trim() == "echo" || command =="exit" || command == "type" {// ||  "exit", "type"
+                println!("{} is a shell builtin", command.trim())
+            } else {
+                println!("{}: not found", command.trim())
             }
             
         } else {
