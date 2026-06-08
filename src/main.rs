@@ -12,7 +12,7 @@ fn main() {
             break
         } else if command.trim().starts_with("echo")  {
             if let Some((_first, rest)) = command.split_once(" ") {
-                println!("{}", rest);
+                print!("{}", rest);
             }
             
         } else {
