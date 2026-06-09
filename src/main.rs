@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{fs::read_dir, os::unix::fs::PermissionsExt, path::Path};
+use std::{env, fs::read_dir, os::unix::fs::PermissionsExt, path::Path};
 
 fn main() {
     loop {
@@ -18,12 +18,11 @@ fn main() {
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type") ] => println!("{} is a shell builtin", other),
             ["type", other @ ..] => {
-                // let path_string = env::var("PATH").expect("Could not Open PATH");
-                // let paths: Vec<&Path> = path_string.split(":")
-                //     .map(|path| Path::new(path))
-                //     .filter(|&path| path.is_dir())
-                //     .collect();
-                let paths = ["/home/aspect/.local/bin"];
+                let path_string = env::var("PATH").expect("Could not Open PATH");
+                let paths: Vec<&Path> = path_string.split(":")
+                    .map(|path| Path::new(path))
+                    .filter(|&path| path.is_dir())
+                    .collect();
                 
                 for path in paths {
 
