@@ -39,7 +39,7 @@ fn main() {
 
                                 if dir_entry.path().is_file() &&  user_input_bin == entry_bin.file_stem().expect("Couldnt remove SOme off this so its not an Option") && entry_bin.metadata().expect("Metadata fetching error").permissions().mode() == 0o100755{ //&& dir_entry.metadata()?.permissions() == 
             
-                                    println!("{} is {}", user_input_bin.display(), entry_bin.display()  );
+                                    print!("{} is {}", user_input_bin.display(), entry_bin.display()  );
                                     return;
                                     
                                 }
