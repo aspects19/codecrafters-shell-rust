@@ -89,7 +89,7 @@ fn main() {
                         .output()
                         .expect("could not run command");
                     
-                    println!("{}", String::from_utf8_lossy(&output.stdout));
+                    print!("{}", String::from_utf8_lossy(&output.stdout));
                 }
             }
         }
