@@ -57,7 +57,7 @@ fn main() {
             ["exit"] => break,
             ["echo", ..] => println!("{}", &command[1..].join(" ")),
             ["type"] => println!("type"),
-            ["type", other @ ("echo" | "exit" | "type") ] => println!("{} is a shell builtin", other),
+            ["type", other @ ("echo" | "exit" | "type" | "pwd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
             ["type", other @ ..] => {
                 let user_input_bin = Path::new(other[0]);
