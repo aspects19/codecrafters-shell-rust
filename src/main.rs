@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, fs::read_dir, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
+use std::{env, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
 
 
 fn is_executable_available(other: &str) -> Option<PathBuf> {
@@ -14,26 +14,11 @@ fn is_executable_available(other: &str) -> Option<PathBuf> {
         
         for path in paths {
 
-            if let Ok(entry) = read_dir(path) {
-                
-                'outer: for bin in entry {
-                    
-                    if let Ok(dir_entry) = bin {
-
-                        let user_input_bin = Path::new(other);
-
-                        let entry_bin = dir_entry
-                            .path();
-
-                        //TODO: Clean this
-                        if dir_entry.path().is_file() &&  user_input_bin == entry_bin.file_stem().expect("Couldnt remove SOme off this so its not an Option") && entry_bin.metadata().expect("Metadata fetching error").permissions().mode() == 0o100755{ //&& dir_entry.metadata()?.permissions() == 
-
-                            exec_available_result = Some(entry_bin);
-                            break 'outer ;
-                        }
-                    };
+            if let Ok(entry) = path.join(other).metadata() {
+                if entry.permissions().mode() == 0o100755 {
+                    exec_available_result = Some(path.join(other));
+                    break;
                 }
-                
             
             }                 
             
