@@ -3,8 +3,6 @@ use std::io::{self, Write};
 use std::{env, fs::read_dir, os::unix::fs::PermissionsExt, path::Path};
 
 fn main() {
-    let mut found = false;
-
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
@@ -20,6 +18,8 @@ fn main() {
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type") ] => println!("{} is a shell builtin", other),
             ["type", other @ ..] => {
+                let mut found = false;
+                
                 let path_string = env::var("PATH").expect("Could not Open PATH");
                 let paths: Vec<&Path> = path_string.split(":")
                     .map(|path| Path::new(path))
