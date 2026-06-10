@@ -85,7 +85,7 @@ fn main() {
             [rest @..]=> {
                 if is_executable_available(rest[0]).is_available {
                     let output = Command::new(rest[0])
-                        .arg(rest[1..].join(" "))
+                        .args(&rest[1..])
                         .output()
                         .expect("could not run command");
                     
