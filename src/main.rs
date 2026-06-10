@@ -44,6 +44,13 @@ fn main() {
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type" | "pwd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
+            ["cd", path @ ..] => {
+                if let Ok(valid_dir) = Path::new(&path.join(" ")).try_exists() && valid_dir {
+                    if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(&path.join(" "))){
+
+                    }else { println!("Could not change directory") }
+                } else { println!("cd: <directory>: No such file or directory") }
+            },
             ["type", other @ ..] => {
                 let user_input_bin = Path::new(other[0]);
                 
