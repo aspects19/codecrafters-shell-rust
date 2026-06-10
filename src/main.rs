@@ -90,6 +90,8 @@ fn main() {
                         .expect("could not run command");
                     
                     print!("{}", String::from_utf8_lossy(&output.stdout));
+                }else {
+                    println!("{}: command not found",rest[0])
                 }
             }
         }
