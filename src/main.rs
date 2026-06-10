@@ -3,6 +3,8 @@ use std::io::{self, Write};
 use std::{env, fs::read_dir, os::unix::fs::PermissionsExt, path::Path};
 
 fn main() {
+    let mut found = false;
+
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
@@ -24,7 +26,7 @@ fn main() {
                     .filter(|&path| path.is_dir())
                     .collect();
                 
-                for path in paths {
+                'outer: for path in paths {
 
                     if let Ok(entry) = read_dir(path) {
                         
@@ -39,17 +41,22 @@ fn main() {
 
                                 if dir_entry.path().is_file() &&  user_input_bin == entry_bin.file_stem().expect("Couldnt remove SOme off this so its not an Option") && entry_bin.metadata().expect("Metadata fetching error").permissions().mode() == 0o100755{ //&& dir_entry.metadata()?.permissions() == 
             
-                                    print!("{} is {}", user_input_bin.display(), entry_bin.display()  );
-                                    return;
-                                    
+                                    found = true;
+                                    println!("{} is {}", user_input_bin.display(), entry_bin.display());
+                                    break 'outer ;
                                 }
                             };
                         }
+                        
                     
-                    }
+                    }                 
+                    
+                } 
+
+                if !found {
+                    println!("{}: not found", other[0]); 
                 }
-                
-                println!("{}: not found", other[0])
+                    
             },
             _ => println!("{}: command not found", command[0])
         }
