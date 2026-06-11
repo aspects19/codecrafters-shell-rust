@@ -34,20 +34,30 @@ fn change_dir<P: AsRef<Path>>(path: P) {
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
 
+fn _literal_escaper(){}
+
 fn main() {
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
 
-        let mut command= String::new();
-        io::stdin().read_line(&mut command).unwrap();
+        let mut command_string= String::new();
+        io::stdin().read_line(&mut command_string).unwrap();
 
-        let command: Vec<&str> = command.split_whitespace().collect();
+        let mut command: Vec<&str> = Vec::new();
+
+        match command_string.matches('\'').count() {
+            0 => command = command_string.split_whitespace().collect(),
+            count if count % 2 == 0 => command = command_string.split('\'').collect(),
+            _ => {} //TODO: Handle unterminated literal later
+        }
         
 
         match command.as_slice() {
             ["exit"] => break,
-            ["echo", ..] => println!("{}", &command[1..].join(" ")),
+            ["echo", ..] => {
+                println!("{}", &command[1..].join(" "))
+            },
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
