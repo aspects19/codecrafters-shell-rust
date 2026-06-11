@@ -84,6 +84,7 @@ fn command_parser(command: String) -> Vec<String> {
                             token.clear();
                         }
                     },
+                    '\n' => {}
                     _ => {token.push(x)},
                 }
             }
@@ -107,7 +108,7 @@ fn main() {
         let command: Vec<&str>  = command
             .iter()
             .map(|s| s.as_str())
-            .collect();      
+            .collect();   
 
         match command.as_slice() {
             ["exit"] => break,
