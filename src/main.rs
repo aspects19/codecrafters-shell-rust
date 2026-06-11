@@ -34,7 +34,62 @@ fn change_dir<P: AsRef<Path>>(path: P) {
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
 
-fn _literal_escaper(){}
+enum ParserState {
+    Normal,
+    SingleQuote,
+    DoubleQuote
+}
+fn command_parser(command: String) -> Vec<String> {
+    let mut parse_state = ParserState::Normal; 
+
+    let mut full_command: Vec<String> = Vec::new();
+
+    let mut token = String::new();
+
+    command
+        .chars()
+        .for_each(|x| match parse_state{
+            ParserState::SingleQuote => {
+                // let mut token = String::new();
+
+                match x {
+                    '\'' => {
+                        parse_state = ParserState::Normal;
+                        full_command.push(token.clone());
+                        token.clear();
+                    },
+                    _ => token.push(x)
+
+                }
+
+            },
+            ParserState::DoubleQuote => {
+                match x {
+                    '"' => {
+                        parse_state = ParserState::Normal;
+                        full_command.push(token.clone());
+                        token.clear();
+                    },
+                    _ => token.push(x)
+                }
+
+            },
+            ParserState::Normal => {
+                match x {
+                    '\'' => parse_state = ParserState::SingleQuote,
+                    '"' => parse_state = ParserState::DoubleQuote,
+                    ' ' => {
+                        if !token.is_empty() {
+                            full_command.push(token.clone());
+                            token.clear();
+                        }
+                    },
+                    _ => token.push(x),
+                }
+            }
+        });
+        full_command
+}
 
 fn main() {
     loop {
@@ -44,14 +99,12 @@ fn main() {
         let mut command_string= String::new();
         io::stdin().read_line(&mut command_string).unwrap();
 
-        let mut command: Vec<&str> = Vec::new();
+        let command = command_parser(command_string);
 
-        match command_string.matches('\'').count() {
-            0 => command = command_string.split_whitespace().collect(),
-            count if count % 2 == 0 => command = command_string.split('\'').collect(),
-            _ => {} //TODO: Handle unterminated literal later
-        }
-        
+        let command: Vec<&str>  = command
+            .iter()
+            .map(|s| s.as_str())
+            .collect();        
 
         match command.as_slice() {
             ["exit"] => break,
