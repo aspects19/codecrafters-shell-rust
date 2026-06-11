@@ -55,8 +55,6 @@ fn command_parser(command: String) -> Vec<String> {
                 match x {
                     '\'' => {
                         parse_state = ParserState::Normal;
-                        full_command.push(token.clone());
-                        token.clear();
                     },
                     _ => token.push(x)
 
@@ -67,8 +65,6 @@ fn command_parser(command: String) -> Vec<String> {
                 match x {
                     '"' => {
                         parse_state = ParserState::Normal;
-                        full_command.push(token.clone());
-                        token.clear();
                     },
                     _ => token.push(x)
                 }
