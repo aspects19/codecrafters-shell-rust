@@ -50,14 +50,20 @@ fn main() {
             ["exit"] => break,
             ["echo", ..] => println!("{}", &command[1..].join(" ")),
             ["type"] => println!("type"),
-            ["type", other @ ("echo" | "exit" | "type" | "pwd") ] => println!("{} is a shell builtin", other),
+            ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
             ["cd", path @ ..] => {
                 match path.len() {
                     0 => if let Some(home_dir) = env::home_dir() {
                         change_dir(home_dir)
                         },
-                    1 => change_dir(path[1]),
+                    1 => if path[0].trim() == "~" {
+                            if let Some(home_dir) = env::home_dir() {
+                                change_dir(home_dir)
+                            }
+                        } else {
+                            change_dir(path[0]);
+                        },
                     _ => println!("cd: too many arguments")
                 }
             },
