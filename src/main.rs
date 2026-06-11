@@ -20,8 +20,7 @@ fn is_executable_available(other: &str) -> Option<PathBuf> {
                     break;
                 }
             }                 
-            
-    } 
+        } 
     }
     exec_available_result
 }
@@ -79,15 +78,20 @@ fn main() {
                     
             },
             [rest @..]=> {
-                if let Some(_executable_path) = is_executable_available(rest[0]) { 
-                    let output = Command::new(rest[0])
-                        .args(&rest[1..])
-                        .output()
-                        .expect("could not run command");
-                    
-                    print!("{}", String::from_utf8_lossy(&output.stdout));
-                }else {
-                    println!("{}: command not found",rest[0])
+                match rest.len() {
+                    0 => {},
+                    _ => {
+                        if let Some(_executable_path) = is_executable_available(rest[0]) { 
+                            let output = Command::new(rest[0])
+                                .args(&rest[1..])
+                                .output()
+                                .expect("could not run command");
+                            
+                            print!("{}", String::from_utf8_lossy(&output.stdout));
+                        }else {
+                            println!("{}: command not found",rest[0])
+                        }
+                    }
                 }
             }
         }
