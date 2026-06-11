@@ -19,7 +19,6 @@ fn is_executable_available(other: &str) -> Option<PathBuf> {
                     exec_available_result = Some(path.join(other));
                     break;
                 }
-            
             }                 
             
     } 
@@ -45,11 +44,12 @@ fn main() {
             ["type", other @ ("echo" | "exit" | "type" | "pwd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
             ["cd", path @ ..] => {
-                if let Ok(valid_dir) = Path::new(&path.join(" ")).try_exists() && valid_dir {
-                    if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(&path.join(" "))){
+                let path = Path::new(&path[1]);
+                if let Ok(valid_dir) = path.try_exists() && valid_dir {
+                    if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(path)){
 
                     }else { println!("Could not change directory") }
-                } else { println!("cd: <directory>: No such file or directory") }
+                } else { println!("cd: {}: No such file or directory", path.display() ) }
             },
             ["type", other @ ..] => {
                 let user_input_bin = Path::new(other[0]);
