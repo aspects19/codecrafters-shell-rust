@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
+use std::{env, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command};
 
 
 fn is_executable_available(other: &str) -> Option<PathBuf> {
@@ -26,6 +26,15 @@ fn is_executable_available(other: &str) -> Option<PathBuf> {
     exec_available_result
 }
 
+fn change_dir<P: AsRef<Path>>(path: P) {
+    let path = path.as_ref();
+    if let Ok(valid_dir) = path.try_exists() && valid_dir {
+        if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(path)){
+
+        }else { println!("Could not change directory") }
+    } else { println!("cd: {}: No such file or directory", path.display() ) }
+}
+
 fn main() {
     loop {
         print!("$ ");
@@ -44,12 +53,13 @@ fn main() {
             ["type", other @ ("echo" | "exit" | "type" | "pwd") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
             ["cd", path @ ..] => {
-                let path = Path::new(&path[1]);
-                if let Ok(valid_dir) = path.try_exists() && valid_dir {
-                    if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(path)){
-
-                    }else { println!("Could not change directory") }
-                } else { println!("cd: {}: No such file or directory", path.display() ) }
+                match path.len() {
+                    0 => if let Some(home_dir) = env::home_dir() {
+                        change_dir(home_dir)
+                        },
+                    1 => change_dir(path[1]),
+                    _ => println!("cd: too many arguments")
+                }
             },
             ["type", other @ ..] => {
                 let user_input_bin = Path::new(other[0]);
