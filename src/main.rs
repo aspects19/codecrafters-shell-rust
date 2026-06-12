@@ -185,7 +185,7 @@ fn main() {
                                             println!("{}: No such file or directory", rest[..redirection_pos.unwrap()].join(" "));
                                         }
 
-                                    }else { print!("{}", String::from_utf8_lossy(&output.stdout)) };
+                                    }else { println!("{}", String::from_utf8_lossy(&output.stdout).trim()) };
                                 }else { println!("Could not run command {}", rest[0]) }
                                 
 
