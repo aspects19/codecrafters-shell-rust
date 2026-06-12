@@ -59,7 +59,7 @@ fn command_parser(command: String) -> Vec<String> {
                         '\'' => {
                             parse_state = ParserState::Normal;
                         },
-                        '\\' => escaped = true,
+                        // '\\' => escaped = true,
                         _ => token.push(x)
 
                     }
