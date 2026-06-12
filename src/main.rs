@@ -121,8 +121,13 @@ fn main() {
 
         match command.as_slice() {
             ["exit"] => break,
-            ["echo", ..] => {
-                println!("{}", &command[1..].join(" "))
+            ["echo", args @ ..] => {
+                let redirection_pos = args.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
+                if redirection_pos.is_some() {
+                    
+                    if let Ok(_) = write_to_file(args[redirection_pos.unwrap() + 1], args[..redirection_pos.unwrap()].join(" ").as_bytes()) {
+                    } else { println!("{}: No such file or directory", args [redirection_pos.unwrap() + 1]) }
+                }else { println!("{}", &command[1..].join(" "))}
             },
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
@@ -161,8 +166,9 @@ fn main() {
                             if let Ok(output) = Command::new(rest[0])
                                 .args(&rest[1..])
                                 .output() {
-                                    let redirection_pos = rest.iter().position(|&x| x.trim() == ">" );
+                                    let redirection_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
                                     if redirection_pos.is_some() {
+                                        
                                         if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], &output.stdout) {
                                         } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
                                     }else { print!("{}", String::from_utf8_lossy(&output.stdout)) };
