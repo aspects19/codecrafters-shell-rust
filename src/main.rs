@@ -32,9 +32,9 @@ fn change_dir<P: AsRef<Path>>(path: P) {
         }else { println!("Could not change directory") }
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
-fn write_to_file<P: AsRef<Path>>( path: P, content: &[u8] ) -> Result<usize, Error> {
+fn write_to_file<P: AsRef<Path>>( path: P, content: String ) -> Result<usize, Error> {
     let mut file = File::create(path)?;
-    file.write(content)
+    file.write(content.as_bytes())
 }
 
 
@@ -125,7 +125,7 @@ fn main() {
                 let redirection_pos = args.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
                 if redirection_pos.is_some() {
                     
-                    if let Ok(_) = write_to_file(args[redirection_pos.unwrap() + 1], args[..redirection_pos.unwrap()].join(" ").as_bytes()) {
+                    if let Ok(_) = write_to_file(args[redirection_pos.unwrap() + 1], args[..redirection_pos.unwrap()].join(" ")) {
                     } else { println!("{}: No such file or directory", args [redirection_pos.unwrap() + 1]) }
                 }else { println!("{}", &command[1..].join(" "))}
             },
@@ -163,16 +163,31 @@ fn main() {
                     0 => {},
                     _ => {
                         if let Some(_executable_path) = is_executable_available(rest[0]) { 
+
+                            let redirection_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
+
+                            let args: &[&str] = match redirection_pos {
+                                Some(pos) => &rest[1..pos],
+                                None => &rest[1..],
+                            };
                             if let Ok(output) = Command::new(rest[0])
-                                .args(&rest[1..])
+                                .args(args)
                                 .output() {
-                                    let redirection_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
+                                    
                                     if redirection_pos.is_some() {
-                                        
-                                        if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], &output.stdout) {
-                                        } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
-                                    }else { print!("{}", String::from_utf8_lossy(&output.stdout)) };
+                                        if output.status.success() {
+
+                                            let content = String::from_utf8_lossy(&output.stdout).to_string();
+                                            if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], content) {
+
+                                            } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
+                                        } else {
+                                            println!("{}: No such file or directory", rest[..redirection_pos.unwrap()].join(" "));
+                                        }
+
+                                    }else { println!("{}", String::from_utf8_lossy(&output.stdout)) };
                                 }else { println!("Could not run command {}", rest[0]) }
+                                
 
                             
                             
