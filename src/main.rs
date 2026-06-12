@@ -182,7 +182,7 @@ fn main() {
 
                                             } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
                                         } else {
-                                            println!("{}: No such file or directory", rest[..redirection_pos.unwrap()].join(" "));
+                                            println!("{}: No such file or directory", rest[0]);
                                         }
 
                                     }else { println!("{}", String::from_utf8_lossy(&output.stdout).trim()) };
