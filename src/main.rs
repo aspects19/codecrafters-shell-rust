@@ -1,7 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command};
-
+use std::{env, fs::File, io::Error, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command};
 
 fn is_executable_available(other: &str) -> Option<PathBuf> {
     let mut exec_available_result = None;
@@ -33,6 +32,11 @@ fn change_dir<P: AsRef<Path>>(path: P) {
         }else { println!("Could not change directory") }
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
+fn write_to_file<P: AsRef<Path>>( path: P, content: &[u8] ) -> Result<usize, Error> {
+    let mut file = File::create(path)?;
+    file.write(content)
+}
+
 
 enum ParserState {
     Normal,
@@ -59,7 +63,6 @@ fn command_parser(command: String) -> Vec<String> {
                         '\'' => {
                             parse_state = ParserState::Normal;
                         },
-                        // '\\' => escaped = true,
                         _ => token.push(x)
 
                     }
@@ -155,12 +158,18 @@ fn main() {
                     0 => {},
                     _ => {
                         if let Some(_executable_path) = is_executable_available(rest[0]) { 
-                            let output = Command::new(rest[0])
+                            if let Ok(output) = Command::new(rest[0])
                                 .args(&rest[1..])
-                                .output()
-                                .expect("could not run command");
+                                .output() {
+                                    let redirection_pos = rest.iter().position(|&x| x.trim() == ">" );
+                                    if redirection_pos.is_some() {
+                                        if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], &output.stdout) {
+                                        } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
+                                    }else { print!("{}", String::from_utf8_lossy(&output.stdout)) };
+                                }else { println!("Could not run command {}", rest[0]) }
+
                             
-                            print!("{}", String::from_utf8_lossy(&output.stdout));
+                            
                         }else {
                             println!("{}: command not found",rest[0])
                         }
