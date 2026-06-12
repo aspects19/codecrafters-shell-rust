@@ -5,7 +5,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.027
+cpu MHz		: 800.014
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -33,7 +33,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2799.992
+cpu MHz		: 799.994
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -61,7 +61,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.017
+cpu MHz		: 800.009
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -89,7 +89,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.040
+cpu MHz		: 799.978
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -117,7 +117,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.066
+cpu MHz		: 800.039
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -145,7 +145,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.063
+cpu MHz		: 800.001
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -173,7 +173,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.067
+cpu MHz		: 800.201
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8
@@ -201,7 +201,7 @@ model		: 142
 model name	: Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
 stepping	: 10
 microcode	: 0xf6
-cpu MHz		: 2800.112
+cpu MHz		: 799.991
 cache size	: 6144 KB
 physical id	: 0
 siblings	: 8

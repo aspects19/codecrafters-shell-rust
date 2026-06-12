@@ -175,13 +175,15 @@ fn main() {
                                 .output() {
                                     
                                     if redirection_pos.is_some() {
-                                        if output.status.success() {
+                                        
+                                        if !output.stdout.is_empty() {
 
                                             let content = String::from_utf8_lossy(&output.stdout).to_string();
                                             if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], content) {
 
                                             } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
-                                        } else {
+                                        } 
+                                        if !output.stderr.is_empty()  {
                                             println!("{}", String::from_utf8_lossy(&output.stderr).trim());
                                         }
 
