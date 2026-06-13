@@ -217,11 +217,10 @@ fn main() {
                     _ => {
                         if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-                            // let redir_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
                             let redirs: Vec<(usize, &&str)>= rest
                                 .into_iter()
                                 .enumerate()
-                                .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
+                                .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" )
                                 .collect();
 
                             let args: &[&str] = match redirs.first() {
