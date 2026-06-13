@@ -168,8 +168,6 @@ fn main() {
                                 .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
                                 .collect();
 
-                            println!("{:?}", redirs);
-
                             let args: &[&str] = match redir_pos {
                                 Some(pos) => &rest[1..pos],
                                 None => &rest[1..],
