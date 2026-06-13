@@ -126,12 +126,16 @@ fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8
                     append = true;
                     content_source = &result;
                     log_source = &error
-                }
-
+                },
                 "2>" => {
                     content_source = &error;
                     log_source = &result
                 },
+                "2>>" => {
+                    append = true;
+                    content_source = &error;
+                    log_source = &result
+                }
                 _ => {}
             }
 
