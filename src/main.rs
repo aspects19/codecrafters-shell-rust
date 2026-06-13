@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, fs::File, io::Error, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command};
+use std::{env, fs::File, io::Error, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command, str};
 
 fn is_executable_available(other: &str) -> Option<PathBuf> {
     let mut exec_available_result = None;
@@ -36,14 +36,11 @@ fn write_to_file<P: AsRef<Path>>( path: P, content: String ) -> Result<usize, Er
     let mut file = File::create(path)?;
     file.write(content.as_bytes())
 }
-
-
 enum ParserState {
     Normal,
     SingleQuote,
     DoubleQuote,
 }
-
 
 fn command_parser(command: String) -> Vec<String> {
     let mut parse_state = ParserState::Normal; 
@@ -122,11 +119,11 @@ fn main() {
         match command.as_slice() {
             ["exit"] => break,
             ["echo", args @ ..] => {
-                let redirection_pos = args.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
-                if redirection_pos.is_some() {
+                let redir_pos = args.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
+                if redir_pos.is_some() {
                     
-                    if let Ok(_) = write_to_file(args[redirection_pos.unwrap() + 1], args[..redirection_pos.unwrap()].join(" ")) {
-                    } else { println!("{}: No such file or directory", args [redirection_pos.unwrap() + 1]) }
+                    if let Ok(_) = write_to_file(args[redir_pos.unwrap() + 1], args[..redir_pos.unwrap()].join(" ")) {
+                    } else { println!("{}: No such file or directory", args [redir_pos.unwrap() + 1]) }
                 }else { println!("{}", &command[1..].join(" "))}
             },
             ["type"] => println!("type"),
@@ -164,9 +161,16 @@ fn main() {
                     _ => {
                         if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-                            let redirection_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>");
+                            let redir_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
+                            let redirs: Vec<(usize, &&str)>= rest
+                                .into_iter()
+                                .enumerate()
+                                .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
+                                .collect();
 
-                            let args: &[&str] = match redirection_pos {
+                            println!("{:?}", redirs);
+
+                            let args: &[&str] = match redir_pos {
                                 Some(pos) => &rest[1..pos],
                                 None => &rest[1..],
                             };
@@ -174,24 +178,42 @@ fn main() {
                                 .args(args)
                                 .output() {
                                     
-                                    if redirection_pos.is_some() {
-                                        
-                                        if !output.stdout.is_empty() {
+                                    if redir_pos.is_some() {
 
-                                            let content = String::from_utf8_lossy(&output.stdout).to_string();
-                                            if let Ok(_) = write_to_file(rest[redirection_pos.unwrap() + 1], content) {
+                                        let mut content_source: &[u8] = &[];
+                                        let mut log_source: &[u8] = &[];
 
-                                            } else { println!("{}: No such file or directory", rest[redirection_pos.unwrap() + 1]) }
-                                        } 
-                                        if !output.stderr.is_empty()  {
-                                            println!("{}", String::from_utf8_lossy(&output.stderr).trim());
+                                        for (index, redir) in redirs {
+                                            match *redir {
+                                                ">" | "1>" => {
+                                                    content_source = &output.stdout;
+                                                    log_source = &output.stderr
+                                                }
+                                                "2>" => {
+                                                    content_source = &output.stderr;
+                                                    log_source = &output.stdout
+                                                },
+                                                _ => {}
+                                            }
+
+                                            if !content_source.is_empty() {
+
+                                                let content = String::from_utf8_lossy(&content_source).to_string();
+                                                if let Ok(_) = write_to_file(rest[index + 1], content) {
+
+                                                } else { println!("{}: No such file or directory", rest[index + 1]) }
+                                            } 
+                                            if !log_source.is_empty()  {
+                                                println!("{}", String::from_utf8_lossy(&log_source).trim());
+                                            }
+
                                         }
+                                        
+                                        
 
                                     }else { println!("{}", String::from_utf8_lossy(&output.stdout).trim()) };
                                 }else { println!("Could not run command {}", rest[0]) }
                                 
-
-                            
                             
                         }else {
                             println!("{}: command not found",rest[0])
