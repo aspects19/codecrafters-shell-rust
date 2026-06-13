@@ -32,8 +32,12 @@ fn change_dir<P: AsRef<Path>>(path: P) {
         }else { println!("Could not change directory") }
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
-fn write_to_file<P: AsRef<Path>>( path: P, content: String ) -> Result<usize, Error> {
-    let mut file = File::create(path)?;
+fn write_to_file<P: AsRef<Path>>( path: P, append: bool, content: String ) -> Result<usize, Error> {
+    let mut file = File::options()
+        .create(true)
+        .append(append)
+        .open(path)?;
+
     file.write(content.as_bytes())
 }
 enum ParserState {
@@ -103,16 +107,21 @@ fn command_parser(command: String) -> Vec<String> {
 
 // Logs results of an executed command
 fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8] ) {
-    
-            
+          
     if !redirs.is_empty() {
 
         let mut content_source: &[u8] = &[];
         let mut log_source: &[u8] = &[];
+        let mut append = false;
 
         for (index, redir) in redirs {
             match *redir {
                 ">" | "1>" => {
+                    content_source = &result;
+                    log_source = &error
+                },
+                ">>" | "1>>" => {
+                    append = true;
                     content_source = &result;
                     log_source = &error
                 }
@@ -124,7 +133,7 @@ fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8
             }
 
             let content = String::from_utf8_lossy(&content_source).to_string();
-            if let Ok(_) = write_to_file(rest[index + 1], content) {
+            if let Ok(_) = write_to_file(rest[index + 1], append, content) {
 
             } else { 
                 println!("{}: No such file or directory", rest[index + 1]) 
@@ -160,7 +169,7 @@ fn main() {
                 let redirs: Vec<(usize, &&str)>= rest
                     .into_iter()
                     .enumerate()
-                    .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
+                    .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" )
                     .collect();
                 let args: &[&str] = match redirs.first() {
                     Some(redirs) => &rest[..redirs.0],
