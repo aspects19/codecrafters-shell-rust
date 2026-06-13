@@ -101,6 +101,43 @@ fn command_parser(command: String) -> Vec<String> {
         full_command
 }
 
+// Logs results of an executed command
+fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8] ) {
+    
+            
+    if !redirs.is_empty() {
+
+        let mut content_source: &[u8] = &[];
+        let mut log_source: &[u8] = &[];
+
+        for (index, redir) in redirs {
+            match *redir {
+                ">" | "1>" => {
+                    content_source = &result;
+                    log_source = &error
+                }
+                "2>" => {
+                    content_source = &error;
+                    log_source = &result
+                },
+                _ => {}
+            }
+
+            if !content_source.is_empty() {
+
+                let content = String::from_utf8_lossy(&content_source).to_string();
+                if let Ok(_) = write_to_file(rest[index + 1], content) {
+
+                } else { println!("{}: No such file or directory", rest[index + 1]) }
+            } 
+            if !log_source.is_empty()  {
+                println!("{}", String::from_utf8_lossy(&log_source).trim());
+            }
+        }
+        
+    }else { println!("{}", String::from_utf8_lossy(&result).trim()) };
+        
+}
 fn main() {
     loop {
         print!("$ ");
@@ -118,13 +155,21 @@ fn main() {
 
         match command.as_slice() {
             ["exit"] => break,
-            ["echo", args @ ..] => {
-                let redir_pos = args.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
-                if redir_pos.is_some() {
-                    
-                    if let Ok(_) = write_to_file(args[redir_pos.unwrap() + 1], args[..redir_pos.unwrap()].join(" ")) {
-                    } else { println!("{}: No such file or directory", args [redir_pos.unwrap() + 1]) }
-                }else { println!("{}", &command[1..].join(" "))}
+            ["echo", rest @ ..] => {
+                let redirs: Vec<(usize, &&str)>= rest
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
+                    .collect();
+
+                let args: &[&str] = match redirs.first() {
+                    Some(redirs) => &rest[1..redirs.0],
+                    None => &rest[1..],
+                };
+
+                let args = args.join(" ").into_bytes();
+
+                logger(rest, redirs, &args, &[]);
             },
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
@@ -161,55 +206,22 @@ fn main() {
                     _ => {
                         if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-                            let redir_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
+                            // let redir_pos = rest.iter().position(|&x| x.trim() == ">" || x.trim() == "1>" || x.trim() == "2>");
                             let redirs: Vec<(usize, &&str)>= rest
                                 .into_iter()
                                 .enumerate()
                                 .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
                                 .collect();
 
-                            let args: &[&str] = match redir_pos {
-                                Some(pos) => &rest[1..pos],
+                            let args: &[&str] = match redirs.first() {
+                                Some(&(index, _redirector)) => &rest[1..index],
                                 None => &rest[1..],
                             };
                             if let Ok(output) = Command::new(rest[0])
                                 .args(args)
                                 .output() {
                                     
-                                    if redir_pos.is_some() {
-
-                                        let mut content_source: &[u8] = &[];
-                                        let mut log_source: &[u8] = &[];
-
-                                        for (index, redir) in redirs {
-                                            match *redir {
-                                                ">" | "1>" => {
-                                                    content_source = &output.stdout;
-                                                    log_source = &output.stderr
-                                                }
-                                                "2>" => {
-                                                    content_source = &output.stderr;
-                                                    log_source = &output.stdout
-                                                },
-                                                _ => {}
-                                            }
-
-                                            if !content_source.is_empty() {
-
-                                                let content = String::from_utf8_lossy(&content_source).to_string();
-                                                if let Ok(_) = write_to_file(rest[index + 1], content) {
-
-                                                } else { println!("{}: No such file or directory", rest[index + 1]) }
-                                            } 
-                                            if !log_source.is_empty()  {
-                                                println!("{}", String::from_utf8_lossy(&log_source).trim());
-                                            }
-
-                                        }
-                                        
-                                        
-
-                                    }else { println!("{}", String::from_utf8_lossy(&output.stdout).trim()) };
+                                    logger(rest, redirs, &output.stdout, &output.stderr);
                                 }else { println!("Could not run command {}", rest[0]) }
                                 
                             
