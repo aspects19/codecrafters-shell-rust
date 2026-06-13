@@ -32,13 +32,15 @@ fn change_dir<P: AsRef<Path>>(path: P) {
         }else { println!("Could not change directory") }
     } else { println!("cd: {}: No such file or directory", path.display() ) }
 }
-fn write_to_file<P: AsRef<Path>>( path: P, append: bool, content: String ) -> Result<usize, Error> {
+fn write_to_file<P: AsRef<Path>>( path: P, append: bool, content: String ) -> Result<(), Error> {
     let mut file = File::options()
-        .create(true)
         .append(append)
+        .create(true)
+        .write(true)
+        .truncate(!append)
         .open(path)?;
 
-    file.write(content.as_bytes())
+    file.write_all(content.as_bytes())
 }
 enum ParserState {
     Normal,
@@ -125,6 +127,7 @@ fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8
                     content_source = &result;
                     log_source = &error
                 }
+
                 "2>" => {
                     content_source = &error;
                     log_source = &result
@@ -133,10 +136,10 @@ fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8
             }
 
             let content = String::from_utf8_lossy(&content_source).to_string();
-            if let Ok(_) = write_to_file(rest[index + 1], append, content) {
 
-            } else { 
-                println!("{}: No such file or directory", rest[index + 1]) 
+            match write_to_file(rest[index + 1], append, content) {
+                Ok(_) => {}
+                Err(_) => println!("{}: No such file or directory", rest[index + 1]) 
             }
             
             if !log_source.is_empty()  {
