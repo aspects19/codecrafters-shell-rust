@@ -178,7 +178,8 @@ fn main() {
                     Some(redirs) => &rest[..redirs.0],
                     None => &rest,
                 };
-                let args = args.join(" ").into_bytes();
+                let mut args = args.join(" ").into_bytes();
+                args.push(b'\n');
 
                 logger(rest, redirs, &args, &[]);
             },
