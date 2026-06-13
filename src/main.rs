@@ -163,7 +163,7 @@ fn main() {
                     .collect();
 
                 let args: &[&str] = match redirs.first() {
-                    Some(redirs) => &rest[1..redirs.0],
+                    Some(redirs) => &rest[0..redirs.0],
                     None => &rest[1..],
                 };
 
