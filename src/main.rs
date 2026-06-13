@@ -151,7 +151,8 @@ fn main() {
         let command: Vec<&str>  = command
             .iter()
             .map(|s| s.as_str())
-            .collect();   
+            .collect();  
+        // println!("{:?}", command.as_slice()) ;
 
         match command.as_slice() {
             ["exit"] => break,
@@ -161,12 +162,10 @@ fn main() {
                     .enumerate()
                     .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" )
                     .collect();
-
                 let args: &[&str] = match redirs.first() {
-                    Some(redirs) => &rest[0..redirs.0],
-                    None => &rest[1..],
+                    Some(redirs) => &rest[..redirs.0],
+                    None => &rest,
                 };
-
                 let args = args.join(" ").into_bytes();
 
                 logger(rest, redirs, &args, &[]);
