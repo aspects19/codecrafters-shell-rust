@@ -1,6 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
-use std::{env, fs::File, io::Error, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command, str};
+use std::{env, fs::File, io::Error, os::unix::fs::PermissionsExt, path::{ Path, PathBuf}, process::Command};
 
 fn is_executable_available(other: &str) -> Option<PathBuf> {
     let mut exec_available_result = None;
@@ -123,13 +123,13 @@ fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: &[u8
                 _ => {}
             }
 
-            if !content_source.is_empty() {
+            let content = String::from_utf8_lossy(&content_source).to_string();
+            if let Ok(_) = write_to_file(rest[index + 1], content) {
 
-                let content = String::from_utf8_lossy(&content_source).to_string();
-                if let Ok(_) = write_to_file(rest[index + 1], content) {
-
-                } else { println!("{}: No such file or directory", rest[index + 1]) }
-            } 
+            } else { 
+                println!("{}: No such file or directory", rest[index + 1]) 
+            }
+            
             if !log_source.is_empty()  {
                 println!("{}", String::from_utf8_lossy(&log_source).trim());
             }
