@@ -98,6 +98,7 @@ pub fn read_line() -> io::Result<String> {
                             if matches.len() == 1 {
                                 let remainder = &matches[0][buffer.len()..];
                                 buffer.push_str(remainder);
+                                buffer.push(' ');
                                 write!(stdout, "{} ", remainder)?;
                                 stdout.flush()?;
                             } else if matches.len() > 1 {
