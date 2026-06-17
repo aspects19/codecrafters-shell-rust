@@ -1,0 +1,45 @@
+use std::{env, fs::File, io, path::{Path, PathBuf}};
+use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
+
+pub fn is_executable_available(other: &str) -> Option<PathBuf> {
+    let mut exec_available_result = None;
+                
+    if let Ok(path_string) = env::var("PATH") {
+        let paths: Vec<&Path> = path_string.split(":")
+            .map(|path| Path::new(path))
+            .filter(|&path| path.is_dir())
+            .collect();
+        
+        for path in paths {
+
+            if let Ok(entry) = path.join(other).metadata() {
+                if entry.permissions().mode() == 0o100755 {
+                    exec_available_result = Some(path.join(other));
+                    break;
+                }
+            }                 
+        } 
+    }
+    exec_available_result
+}
+
+pub fn change_dir<P: AsRef<Path>>(path: P) {
+    let path = path.as_ref();
+    if let Ok(valid_dir) = path.try_exists() && valid_dir {
+        if let Ok(_sucess_dir_change) = env::set_current_dir(Path::new(path)){
+
+        }else { println!("Could not change directory") }
+    } else { println!("cd: {}: No such file or directory", path.display() ) }
+}
+
+pub fn write_to_file<P: AsRef<Path>>( path: P, append: bool, content: String ) -> Result<(), io::Error > {
+    let mut file = File::options()
+        .append(append)
+        .create(true)
+        .write(true)
+        .truncate(!append)
+        .open(path)?;
+
+    file.write_all(content.as_bytes())
+}

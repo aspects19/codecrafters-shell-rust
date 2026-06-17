@@ -1,0 +1,75 @@
+use std::{env, path::Path, process::Command};
+
+use crate::{terminal::logger, utils::{change_dir, is_executable_available}};
+
+pub fn echo_handler(rest: &[&str]) {
+    let redirs: Vec<(usize, &&str)>= rest
+        .into_iter()
+        .enumerate()
+        .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>"  || **value == "2>>")
+        .collect();
+    let args: &[&str] = match redirs.first() {
+        Some(redirs) => &rest[..redirs.0],
+        None => &rest,
+    };
+    let mut args = args.join(" ").into_bytes();
+    args.push(b'\n');
+
+    logger(rest, redirs, &args, &[]);
+}
+
+pub fn cd_handler(path: &[&str]) {
+    match path.len() {
+        0 => if let Some(home_dir) = env::home_dir() {
+            change_dir(home_dir)
+            },
+        1 => if path[0].trim() == "~" {
+                if let Some(home_dir) = env::home_dir() {
+                    change_dir(home_dir)
+                }
+            } else {
+                change_dir(path[0]);
+            },
+        _ => println!("cd: too many arguments")
+    }
+}
+
+pub fn user_bin_type_handler(other: &[&str]) {
+    let user_input_bin = Path::new(other[0]);
+            
+    if let Some(executable_path) = is_executable_available(other[0]) {
+        println!("{} is {}", other[0], executable_path.display());
+    } else {
+        println!("{}: not found", user_input_bin.display()); 
+    }
+}
+
+pub fn user_bins_command_handler(rest: &[&str]) {
+    match rest.len() {
+        0 => {},
+        _ => {
+            if let Some(_executable_path) = is_executable_available(rest[0]) { 
+
+                let redirs: Vec<(usize, &&str)>= rest
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
+                    .collect();
+
+                let args: &[&str] = match redirs.first() {
+                    Some(&(index, _redirector)) => &rest[1..index],
+                    None => &rest[1..],
+                };
+                if let Ok(output) = Command::new(rest[0])
+                    .args(args)
+                    .output() {
+                        
+                        logger(rest, redirs, &output.stdout, &output.stderr);
+                    }else { println!("Could not run command {}", rest[0]) }            
+                
+            }else {
+                println!("{}: command not found",rest[0])
+            }
+        }
+    }
+}
