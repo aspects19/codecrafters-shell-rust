@@ -87,7 +87,7 @@ pub fn read_line() -> io::Result<String> {
                     }
                 },
                 b'\t' => {
-                    let available_commands = ["echo"];
+                    let available_commands = ["echo", "exit"];
                     if available_commands.
                         iter()
                         .any(|&cmd| cmd.starts_with(&buffer)) {
