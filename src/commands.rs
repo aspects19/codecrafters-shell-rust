@@ -18,6 +18,27 @@ pub fn echo_handler(rest: &[&str]) {
     logger(rest, redirs, &args, &[]);
 }
 
+pub fn bins_array() -> Vec<String> {
+    let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string()];
+    if let Some(paths) = env::var_os("PATH") {
+        for path in env::split_paths(&paths) {
+            if let Ok(entries) = path.read_dir() {
+                for entry in entries.flatten() {
+                    let file_path = entry.path();
+                    if file_path.is_file() {
+                        if let Some(file_name) = file_path.file_name() {
+                            if let Some(file_name_str) = file_name.to_str() {
+                                bins.push(file_name_str.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    bins
+}
+
 pub fn cd_handler(path: &[&str]) {
     match path.len() {
         0 => if let Some(home_dir) = env::home_dir() {

@@ -6,19 +6,21 @@ mod utils;
 #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
+use anyhow::{Ok, Result};
 
-use crate::commands::{echo_handler, user_bin_type_handler, user_bins_command_handler};
+use crate::commands::{bins_array, echo_handler, user_bin_type_handler, user_bins_command_handler};
 use crate::commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::terminal::read_line;
 
 
-fn main() {
+fn main() -> Result<()>{
+    let available_bins = bins_array();
     loop {
         print!("$ ");
-        io::stdout().flush().unwrap();
+        io::stdout().flush()?;
 
-        let input = read_line().unwrap();
+        let input = read_line(&available_bins)?;
         let command = command_parser(input);
 
         let command: Vec<&str>  = command
@@ -32,10 +34,11 @@ fn main() {
             ["echo", rest @ ..] => echo_handler(rest),
             ["type"] => println!("type"),
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
-            ["pwd"] => println!("{}", env::current_dir().unwrap().display()),
+            ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
             ["type", other @ ..] => user_bin_type_handler(other),
             [rest @..]=> user_bins_command_handler(rest),
         }
     }
+    Ok(())
 }

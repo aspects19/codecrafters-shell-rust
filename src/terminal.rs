@@ -64,7 +64,7 @@ impl Drop for RawMode {
 }
 
 
-pub fn read_line() -> io::Result<String> {
+pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
     let _raw_mode = RawMode::enable()?;
     let mut buffer = String::new();
     let mut stdout = io::stdout();
@@ -86,34 +86,28 @@ pub fn read_line() -> io::Result<String> {
 
                     }
                 },
-                b'\t' => {
-                    let available_commands = ["echo", "exit"];
-                    if available_commands.
-                        iter()
-                        .any(|&cmd| cmd.starts_with(&buffer)) {
-                            let matches: Vec<&&str> = available_commands
-                                .iter()
-                                .filter(|&&cmd| cmd.starts_with(&buffer))
-                                .collect();
-                            if matches.len() == 1 {
-                                let remainder = &matches[0][buffer.len()..];
-                                buffer.push_str(remainder);
-                                buffer.push(' ');
-                                write!(stdout, "{} ", remainder)?;
-                                stdout.flush()?;
-                            } else if matches.len() > 1 {
-                                write!(stdout, "\r\n")?;
-                                for &cmd in &matches {
-                                    write!(stdout, "{}\r\n", cmd)?;
-                                }
-                                write!(stdout, "$ {}", buffer)?;
-                                stdout.flush()?;
-                            }
-                        } else {
-                            //ring bell
+                b'\t' => { 
+                    let matches:Vec<&String> = commands_array
+                        .iter()
+                        .filter(|cmd| cmd.starts_with(&buffer))
+                        .collect();
+
+                    match matches.len()  {
+                        0 => {
                             write!(stdout, "\x07")?;
                             stdout.flush()?;
-                        }
+                        },
+                        1 => {
+                            let remainder = &matches[0][buffer.len()..];
+                            buffer.push_str(remainder);
+                            buffer.push(' ');
+                            write!(stdout, "{} ", remainder)?;
+                            stdout.flush()?;
+                        },
+                        _ => {} //TODO: Handle multiple matches
+                            
+                    }
+                        
 
                 },
                 32..=126 => {
