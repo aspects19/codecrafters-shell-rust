@@ -1,4 +1,5 @@
 use std::{env, path::Path, process::Command};
+use std::collections::HashSet;
 
 use crate::{terminal::logger, utils::{change_dir, is_executable_available}};
 
@@ -36,7 +37,14 @@ pub fn bins_array() -> Vec<String> {
             }
         }
     }
+    let bins = bins
+        .into_iter()
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>();
+
     bins
+
 }
 
 pub fn cd_handler(path: &[&str]) {

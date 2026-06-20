@@ -92,6 +92,7 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                         .filter(|cmd| cmd.starts_with(&buffer))
                         .collect();
 
+                        println!("{:?}", matches);
                     match matches.len()  {
                         0 => {
                             write!(stdout, "\x07")?;
