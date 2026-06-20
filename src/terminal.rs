@@ -69,6 +69,7 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
     let mut buffer = String::new();
     let mut stdout = io::stdout();
     let mut stdin = io::stdin().bytes();
+    let mut tab_pressed = false;
 
     loop {
         if let Some(Ok(byte)) = stdin.next() {
@@ -87,8 +88,9 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                     }
                 },
                 b'\t' => { 
-                    let matches:Vec<&String> = commands_array
+                    let matches:Vec<&str> = commands_array
                         .iter()
+                        .map(|x| x.as_str())
                         .filter(|cmd| cmd.starts_with(&buffer))
                         .collect();
 
@@ -104,7 +106,21 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             write!(stdout, "{} ", remainder)?;
                             stdout.flush()?;
                         },
-                        _ => {} //TODO: Handle multiple matches
+                        _ => {
+                            if tab_pressed {
+                                write!(stdout, "\r\n")?;
+                                for cmd in &matches {
+                                    write!(stdout, "{}  ", cmd)?;
+                                }
+                                write!(stdout, "\r\n$ {}", buffer)?;
+                                stdout.flush()?;
+                                
+                            }else {
+                                tab_pressed = true;
+                                write!(stdout, "\x07")?;
+                                stdout.flush()?;
+                            }
+                        } 
                             
                     }
                         

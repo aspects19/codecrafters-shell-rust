@@ -15,7 +15,7 @@ use crate::terminal::read_line;
 
 
 fn main() -> Result<()>{
-    let available_bins = bins_array();
+    let available_bins  = bins_array();
     loop {
         print!("$ ");
         io::stdout().flush()?;
