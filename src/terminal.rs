@@ -154,7 +154,8 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             1 => {
                                 let file_name = &files[0][second_token.len()..];
                                 buffer.push_str(file_name);
-                                write!(stdout, "{}", file_name)?;
+                                buffer.push(' ');
+                                write!(stdout, "{} ", file_name)?;
                                 stdout.flush()?;    
                             },
                             _ => {}
