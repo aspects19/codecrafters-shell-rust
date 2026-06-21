@@ -96,8 +96,8 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
 
                     match matches.len()  {
                         0 => {
-                            // write!(stdout, "\x07")?;
-                            // stdout.flush()?;
+                            write!(stdout, "\x07")?;
+                            stdout.flush()?;
                         },
                         1 => {
                             let remainder = &matches[0][buffer.len()..];
