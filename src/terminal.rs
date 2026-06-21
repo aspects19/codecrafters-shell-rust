@@ -141,8 +141,26 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                         } 
                             
                     }
-                        
 
+                    if let Some(second_token) = buffer.split_whitespace().nth(1) {
+                        let second_token = second_token.to_string();
+                        let files = std::fs::read_dir(".")?
+                            .filter_map(|entry| entry.ok())
+                            .filter(|entry| entry.file_name().to_string_lossy().starts_with(&second_token))
+                            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                            .collect::<Vec<String>>();
+
+                        match files.len() {
+                            1 => {
+                                let file_name = &files[0][second_token.len()..];
+                                buffer.push_str(file_name);
+                                write!(stdout, "{}", file_name)?;
+                                stdout.flush()?;    
+                            },
+                            _ => {}
+                        }   
+                    }
+ 
                 },
                 32..=126 => {
                     let c = byte as char;
