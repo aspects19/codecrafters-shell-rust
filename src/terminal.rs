@@ -96,8 +96,8 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
 
                     match matches.len()  {
                         0 => {
-                            write!(stdout, "\x07")?;
-                            stdout.flush()?;
+                            // write!(stdout, "\x07")?;
+                            // stdout.flush()?;
                         },
                         1 => {
                             let remainder = &matches[0][buffer.len()..];
@@ -108,7 +108,15 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                         },
                         _ => {
                             if tab_pressed {
-
+                                
+                                write!(stdout, "\r\n")?;
+                                for cmd in &matches {
+                                    write!(stdout, "{}  ", cmd)?;
+                                }
+                                write!(stdout, "\r\n$ {}", buffer)?;
+                                stdout.flush()?;
+                                
+                            }else {
                                 let first = matches.first().unwrap();
                                 let last = matches.last().unwrap();
 
@@ -125,20 +133,10 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                                     write!(stdout, "{}", remainder)?;
                                     stdout.flush()?;
                                 } else {
-                                    write!(stdout, "\r\n")?;
-                                    for cmd in &matches {
-                                        write!(stdout, "{}  ", cmd)?;
-                                    }
-                                    write!(stdout, "\r\n$ {}", buffer)?;
+                                    tab_pressed = true;
+                                    write!(stdout, "\x07")?;
                                     stdout.flush()?;
                                 }
-
-                                
-                                
-                            }else {
-                                tab_pressed = true;
-                                write!(stdout, "\x07")?;
-                                stdout.flush()?;
                             }
                         } 
                             
