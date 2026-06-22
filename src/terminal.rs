@@ -1,5 +1,7 @@
+use std::fs;
 use std::io::{self, Read, Write};
 use std::os::unix::io::AsRawFd;
+use std::path::Path;
 
 use crate::utils::write_to_file;
 
@@ -142,38 +144,46 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             
                     }
 
-                    if let Some(second_token) = buffer.split_whitespace().nth(1) {
+                    if let Some((_first_token, second_token)) = buffer.trim_start().split_once(' ')  {
 
-                        let mut token = String::new();
-
-                        let mut start_path = "./";
-
-                        if second_token.contains("/") {
-                            if let Some(last_slash_index) = second_token.rfind('/') {
-                                start_path = &second_token[..last_slash_index + 1];
-                                token = second_token[last_slash_index + 1..].to_string();
-                            }
+                        let token;
+                        let start_path;
+                        
+                        if let Some(last_slash_index) = second_token.rfind('/') {
+                            start_path = &second_token[..last_slash_index + 1];
+                            token = second_token[last_slash_index + 1..].to_string();
                         } else {
+                            start_path = "./";
                             token = second_token.to_string();
                         }
                         
-                        let files = std::fs::read_dir(&start_path)?
+                        let entries = fs::read_dir(&start_path)?
                             .filter_map(|entry| entry.ok())
                             .filter(|entry| entry.file_name().to_string_lossy().starts_with(&token))
                             .map(|entry| entry.file_name().to_string_lossy().into_owned())
                             .collect::<Vec<String>>();
-
-                        match files.len() {
+                        // print!("{:?}", start_path);
+                        match entries.len() {
                             1 => {
-                                let file_name = &files[0][token.len()..];
-                                buffer.push_str(file_name);
-                                buffer.push(' ');
-                                write!(stdout, "{} ", file_name)?;
+                                let entry = &entries[0][token.len()..];
+                                let entry = format!("{}", if Path::new(&format!("{}{}", start_path, &entries[0])).is_file() {
+                                        format!("{} ", entry) 
+                                    } else { 
+                                        format!("{}/", entry) 
+                                    });
+                                buffer.push_str(&entry);
+                                write!(stdout, "{}", entry)?;
                                 stdout.flush()?;    
                             },
                             _ => {}
                         }   
+                    } 
+                    
+                    if  buffer.ends_with(" ") {
+                        
                     }
+
+                   
  
                 },
                 32..=126 => {
