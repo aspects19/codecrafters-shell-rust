@@ -26,6 +26,7 @@ pub fn match_files(matches: Vec<&str>, buffer: &mut String, stdout: &mut Stdout,
                 }
                 write!(stdout, "\r\n$ {}", buffer)?;
                 stdout.flush()?;
+                *tab_pressed = false;
                 Ok(())
             }else {
                 let first = matches.first().unwrap();
