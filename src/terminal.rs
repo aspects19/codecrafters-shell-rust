@@ -3,6 +3,7 @@ use std::io::{self, Read, Write};
 use std::os::unix::io::AsRawFd;
 use std::path::Path;
 
+use crate::multifile_matcher::match_files;
 use crate::utils::write_to_file;
 
 
@@ -90,59 +91,12 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                     }
                 },
                 b'\t' => { 
-                    let matches:Vec<&str> = commands_array
-                        .iter()
-                        .map(|x| x.as_str())
-                        .filter(|cmd| cmd.starts_with(&buffer))
-                        .collect();
-
-                    match matches.len()  {
-                        0 => {
-                            write!(stdout, "\x07")?;
-                            stdout.flush()?;
-                        },
-                        1 => {
-                            let remainder = &matches[0][buffer.len()..];
-                            buffer.push_str(remainder);
-                            buffer.push(' ');
-                            write!(stdout, "{} ", remainder)?;
-                            stdout.flush()?;
-                        },
-                        _ => {
-                            if tab_pressed {
-                                
-                                write!(stdout, "\r\n")?;
-                                for cmd in &matches {
-                                    write!(stdout, "{}  ", cmd)?;
-                                }
-                                write!(stdout, "\r\n$ {}", buffer)?;
-                                stdout.flush()?;
-                                
-                            }else {
-                                let first = matches.first().unwrap();
-                                let last = matches.last().unwrap();
-
-                                let common_prefix = first
-                                    .chars()
-                                    .zip(last.chars())
-                                    .take_while(|(a,b)| a == b)
-                                    .map(|(a, _)| a)
-                                    .collect::<String>();
-
-                                if common_prefix.len() > buffer.len() {
-                                    let remainder = &common_prefix[buffer.len()..];
-                                    buffer.push_str(remainder);
-                                    write!(stdout, "{}", remainder)?;
-                                    stdout.flush()?;
-                                } else {
-                                    tab_pressed = true;
-                                    write!(stdout, "\x07")?;
-                                    stdout.flush()?;
-                                }
-                            }
-                        } 
-                            
-                    }
+                    let command_matches:Vec<&str> = commands_array
+                            .iter()
+                            .map(|x| x.as_str())
+                            .filter(|cmd| cmd.starts_with(&buffer))
+                            .collect();
+                    let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
                     if let Some((_first_token, second_token)) = buffer.trim_start().split_once(' ')  {
 
@@ -157,16 +111,20 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             token = second_token.to_string();
                         }
                         
-                        let entries = fs::read_dir(&start_path)?
+                        let entry_matches = fs::read_dir(&start_path)?
                             .filter_map(|entry| entry.ok())
                             .filter(|entry| entry.file_name().to_string_lossy().starts_with(&token))
                             .map(|entry| entry.file_name().to_string_lossy().into_owned())
                             .collect::<Vec<String>>();
-                        // print!("{:?}", start_path);
-                        match entries.len() {
+
+                        match entry_matches.len() {
+                            0 => {
+                                write!(stdout, "\x07")?;
+                                stdout.flush()?;
+                            },
                             1 => {
-                                let entry = &entries[0][token.len()..];
-                                let entry = format!("{}", if Path::new(&format!("{}{}", start_path, &entries[0])).is_file() {
+                                let entry = &entry_matches[0][token.len()..];
+                                let entry = format!("{}", if Path::new(&format!("{}{}", start_path, &entry_matches[0])).is_file() {
                                         format!("{} ", entry) 
                                     } else { 
                                         format!("{}/", entry) 
@@ -175,15 +133,45 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                                 write!(stdout, "{}", entry)?;
                                 stdout.flush()?;    
                             },
-                            _ => {}
+                            _ => {
+                                if  tab_pressed {
+                                    write!(stdout, "\r\n")?;
+                                    for entry in &entry_matches {
+                                        let display_entry = if Path::new(&format!("{}{}", start_path, entry)).is_file() {
+                                            format!("{}  ", entry) 
+                                        } else { 
+                                            format!("{}/  ", entry) 
+                                        };
+                                        write!(stdout, "{}  ", display_entry)?;
+                                    }
+                                    write!(stdout, "\r\n$ {}", buffer)?;
+                                    stdout.flush()?;
+                                    
+                                } else {
+                                    let first = &entry_matches[0][token.len()..];
+                                    let last = &entry_matches[entry_matches.len() - 1][token.len()..];
+
+                                    let common_prefix = first
+                                        .chars()
+                                        .zip(last.chars())
+                                        .take_while(|(a,b)| a == b)
+                                        .map(|(a, _)| a)
+                                        .collect::<String>();
+
+                                    if common_prefix.len() > token.len() {
+                                        let entry = &common_prefix[token.len()..];
+                                        buffer.push_str(entry);
+                                        write!(stdout, "{}", entry)?;
+                                        stdout.flush()?;
+                                    } else {
+                                        tab_pressed = true;
+                                        write!(stdout, "\x07")?;
+                                        stdout.flush()?;
+                                    }
+                                }
+                            }
                         }   
                     } 
-                    
-                    if  buffer.ends_with(" ") {
-                        
-                    }
-
-                   
  
                 },
                 32..=126 => {

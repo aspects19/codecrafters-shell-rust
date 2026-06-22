@@ -2,6 +2,7 @@ pub mod terminal;
 pub mod command_parser;
 mod commands;
 mod utils;
+mod multifile_matcher;
 
 #[allow(unused_imports)]
 use std::io::{self, Write};
