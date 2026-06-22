@@ -20,8 +20,8 @@ pub fn echo_handler(rest: &[&str]) {
 }
 
 pub fn bins_array() -> Vec<String> {
-    let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string(), "xyz_foo".to_string(), "xyz_foo_bar".to_string(), "xyz_foo_bar_baz".to_string(), "cd".to_string(), "ls".to_string(), "pwd".to_string(), "type".to_string()];
-    // let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string()];
+    // let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string(), "xyz_foo".to_string(), "xyz_foo_bar".to_string(), "xyz_foo_bar_baz".to_string(), "cd".to_string(), "ls".to_string(), "pwd".to_string(), "type".to_string()];
+    let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string()];
     if let Some(paths) = env::var_os("PATH") {
         for path in env::split_paths(&paths) {
             if let Ok(entries) = path.read_dir() {

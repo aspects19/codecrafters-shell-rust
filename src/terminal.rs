@@ -111,11 +111,14 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             token = second_token.to_string();
                         }
                         
-                        let entry_matches = fs::read_dir(&start_path)?
+                        let mut entry_matches = fs::read_dir(&start_path)?
                             .filter_map(|entry| entry.ok())
                             .filter(|entry| entry.file_name().to_string_lossy().starts_with(&token))
                             .map(|entry| entry.file_name().to_string_lossy().into_owned())
                             .collect::<Vec<String>>();
+
+                        entry_matches.sort_unstable();
+                        
 
                         match entry_matches.len() {
                             0 => {
@@ -146,7 +149,7 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                                     }
                                     write!(stdout, "\r\n$ {}", buffer)?;
                                     stdout.flush()?;
-                                    
+
                                 } else {
                                     let first = &entry_matches[0][token.len()..];
                                     let last = &entry_matches[entry_matches.len() - 1][token.len()..];
