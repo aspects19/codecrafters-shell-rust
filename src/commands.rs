@@ -105,3 +105,14 @@ pub fn user_bins_command_handler(rest: &[&str]) {
         }
     }
 }
+
+pub fn complete_handler(rest: &[&str]) {
+    match rest.len() {
+        0 => {},
+        _ => {
+            if rest.contains(&"-p") {
+               println!("complete: {} no completion specification", rest[0]); 
+            }
+        }
+    }
+}

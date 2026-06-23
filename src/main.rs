@@ -9,7 +9,7 @@ use std::io::{self, Write};
 use std::env;
 use anyhow::{Ok, Result};
 
-use crate::commands::{bins_array, echo_handler, user_bin_type_handler, user_bins_command_handler};
+use crate::commands::{bins_array, complete_handler, echo_handler, user_bin_type_handler, user_bins_command_handler};
 use crate::commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::terminal::read_line;
@@ -38,6 +38,7 @@ fn main() -> Result<()>{
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
             ["type", other @ ..] => user_bin_type_handler(other),
+            ["complete", rest @ ..] => complete_handler(rest),
             [rest @..]=> user_bins_command_handler(rest),
         }
     }
