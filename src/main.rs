@@ -34,7 +34,7 @@ fn main() -> Result<()>{
             ["exit"] => break,
             ["echo", rest @ ..] => echo_handler(rest),
             ["type"] => println!("type"),
-            ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd") ] => println!("{} is a shell builtin", other),
+            ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
             ["type", other @ ..] => user_bin_type_handler(other),
