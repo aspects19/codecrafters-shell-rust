@@ -98,7 +98,7 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             .collect();
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
-                    if let Some((_first_token, second_token)) = buffer.trim_start().split_once(' ')  {
+                    if let Some((_first_token, second_token)) = buffer.rsplit_once(' ')  {
 
                         let token;
                         let start_path;
