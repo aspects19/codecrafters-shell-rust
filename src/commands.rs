@@ -113,6 +113,7 @@ pub fn complete_handler(rest: &[&str], completer_script: &mut Option<String>, co
             if let Some(flag_index) = rest.iter().position(|x| *x == "-p") {
                 if let Some(completer) = completer_script {
                     if let Some(completion) = completion_command {
+                        println!("complete: -C '{}'{}", completer.trim(), completion.trim());
                         if completion.trim() == rest[flag_index + 1].trim() {
                             println!("complete: -C '{}'{}", completer.trim(), completion.trim()); 
                         } else {
