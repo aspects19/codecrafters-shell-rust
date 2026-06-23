@@ -161,8 +161,8 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                                         .map(|(a, _)| a)
                                         .collect::<String>();
 
-                                    if common_prefix.len() > token.len() {
-                                        let entry = &common_prefix[token.len()..];
+                                    if common_prefix.len() > 0 {
+                                        let entry = &common_prefix;
                                         buffer.push_str(entry);
                                         write!(stdout, "{}", entry)?;
                                         stdout.flush()?;
