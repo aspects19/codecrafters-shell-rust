@@ -17,6 +17,10 @@ use crate::terminal::read_line;
 
 fn main() -> Result<()>{
     let available_bins  = bins_array();
+
+    let mut completer_script: Option<String> = None;
+    let mut completion_command: Option<String> = None;
+    
     loop {
         print!("$ ");
         io::stdout().flush()?;
@@ -28,9 +32,6 @@ fn main() -> Result<()>{
             .iter()
             .map(|s| s.as_str())
             .collect();  
-        
-        let mut completer_script: Option<String> = None;
-        let mut completion_command: Option<String> = None;
 
         match command.as_slice() {
             ["exit"] => break,
