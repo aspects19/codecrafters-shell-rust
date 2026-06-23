@@ -111,7 +111,7 @@ pub fn complete_handler(rest: &[&str]) {
         0 => {},
         _ => {
             if let Some(command_index) = rest.iter().position(|x| *x == "-p") {
-                println!("complete: {} no completion specification", rest[command_index + 1]); 
+                println!("complete: {}: no completion specification", rest[command_index + 1]); 
             }
         }
     }
