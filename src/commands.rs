@@ -106,13 +106,27 @@ pub fn user_bins_command_handler(rest: &[&str]) {
     }
 }
 
-pub fn complete_handler(rest: &[&str]) {
+pub fn complete_handler(rest: &[&str], completer_script: &mut Option<String>, completion_command: &mut Option<String>) {
     match rest.len() {
         0 => {},
         _ => {
-            if let Some(command_index) = rest.iter().position(|x| *x == "-p") {
-                println!("complete: {}: no completion specification", rest[command_index + 1]); 
+            if let Some(flag_index) = rest.iter().position(|x| *x == "-p") {
+                if let Some(completer) = completer_script {
+                    if let Some(completion) = completion_command {
+                        if completion.trim() == rest[flag_index + 1].trim() {
+                            println!("complete: -C '{}'{}", completer.trim(), completion.trim()); 
+                        } else {
+                            println!("complete: {}: no completion specification", rest[flag_index + 1]); 
+                        }
+                    }
+                }
+            } else if let Some(flag_index) = rest.iter().position(|x| *x == "-C") {
+                if rest.len() > flag_index + 2 {
+                    *completer_script = Some(rest[flag_index + 1].to_string());
+                    *completion_command = Some(rest[flag_index + 2].to_string());
+                }
             }
+
         }
     }
 }

@@ -29,6 +29,8 @@ fn main() -> Result<()>{
             .map(|s| s.as_str())
             .collect();  
         
+        let mut completer_script: Option<String> = None;
+        let mut completion_command: Option<String> = None;
 
         match command.as_slice() {
             ["exit"] => break,
@@ -38,7 +40,7 @@ fn main() -> Result<()>{
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
             ["type", other @ ..] => user_bin_type_handler(other),
-            ["complete", rest @ ..] => complete_handler(rest),
+            ["complete", rest @ ..] => complete_handler(rest, &mut completer_script, &mut completion_command),
             [rest @..]=> user_bins_command_handler(rest),
         }
     }
