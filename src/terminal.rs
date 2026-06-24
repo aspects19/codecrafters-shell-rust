@@ -94,8 +94,8 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                 },
                 b'\t' => { 
                     if buffer.ends_with(' ') {
-                        if let Some(complete_script) = completer.get(buffer.trim()) {
-                            if let Ok(result) = Command::new(complete_script) .output() {
+                        if let Some(completer_script) = completer.get(buffer.trim()) {
+                            if let Ok(result) = Command::new(completer_script).output() {
                                 let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
                                 buffer.push_str(&result_str);
                                 buffer.push(' ');
@@ -103,21 +103,56 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                 stdout.flush()?;
 
                                 continue;
-                                }
+                            }
                         }
                     }
 
                     let command_matches:Vec<&str> = commands_array
-                            .iter()
-                            .map(|x| x.as_str())
-                            .filter(|cmd| cmd.starts_with(&buffer))
-                            .collect();
+                        .iter()
+                        .map(|x| x.as_str())
+                        .filter(|cmd| cmd.starts_with(&buffer))
+                        .collect();
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
                     if let Some((_first_token, last_token)) = buffer.rsplit_once(' ')  {
 
                         let token;
                         let start_path;
+
+                        if let Some(completer_script) = completer.get(buffer.trim()) {
+                            let args = buffer.split_whitespace().collect::<Vec<&str>>();
+                            match args.len() {
+                                2 | 3 => {
+                                    if let Ok(result) = Command::new(completer_script)
+                                        .arg(args[0])
+                                        .arg(args.last().unwrap())
+                                        .arg( if args.len() == 3 { args[1] } else { "" })
+                                        .output() {
+                                        let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+                                        buffer.push_str(&result_str);
+                                        buffer.push(' ');
+                                        write!(stdout, "{} ", result_str)?;
+                                        stdout.flush()?;
+
+                                        continue;
+                                    }
+                                },
+                                _ => {}
+                            }
+                            if let Ok(result) = Command::new(completer_script)
+                                .arg(args.first().unwrap_or(&""))
+                                .arg(args.last().unwrap_or(&""))
+                                .arg(args.get(args.len() - 2).unwrap_or(&""))
+                                .output() {
+                                let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+                                buffer.push_str(&result_str);
+                                buffer.push(' ');
+                                write!(stdout, "{} ", result_str)?;
+                                stdout.flush()?;
+
+                                continue;
+                            }
+                        }
                         
                         if let Some(last_slash_index) = last_token.rfind('/') {
                             start_path = &last_token[..last_slash_index + 1];
