@@ -15,7 +15,6 @@ use crate::commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::terminal::read_line;
 
-
 fn main() -> Result<()>{
     let available_bins  = bins_array();
     let mut completer: HashMap<String, String> = HashMap::new();

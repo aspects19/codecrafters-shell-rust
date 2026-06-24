@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# Log the received arguments to verify your shell's output
+echo "Invoked with: argv[1]='$1' | argv[2]='$2' | argv[3]='$3'" >> completer_debug.log
+
+COMMAND=$1
+CURRENT_WORD=$2
+PREV_WORD=$3
+
+# Mock logic matching the tester's expectations
+if [ "$COMMAND" = "git" ]; then
+    if [ "$PREV_WORD" = "remote" ]; then
+        # Filter candidates based on the partial word
+        if [[ "set-url" == "$CURRENT_WORD"* ]]; then
+            echo "set-url"
+        fi
+    fi
+fi

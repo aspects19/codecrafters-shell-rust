@@ -119,39 +119,37 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                         let token;
                         let start_path;
 
-                        if let Some(completer_script) = completer.get(buffer.trim()) {
-                            let args = buffer.split_whitespace().collect::<Vec<&str>>();
-                            match args.len() {
-                                2 | 3 => {
-                                    if let Ok(result) = Command::new(completer_script)
-                                        .arg(args[0])
-                                        .arg(args.last().unwrap())
-                                        .arg( if args.len() == 3 { args[1] } else { "" })
-                                        .output() {
-                                        let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
-                                        buffer.push_str(&result_str);
-                                        buffer.push(' ');
-                                        write!(stdout, "{} ", result_str)?;
-                                        stdout.flush()?;
+                        let args = buffer.split_whitespace().collect::<Vec<&str>>();
 
-                                        continue;
-                                    }
-                                },
-                                _ => {}
-                            }
+                        if let Some(completer_script) = completer.get(&args[0].to_string()) {
+                            
+                            let cmd = if args.len() > 0 { &args[0] } else { "" };
+                            let current_word = if args.len() > 0 { &args[args.len() - 1] } else { "" };
+                            let prev_word = if args.len() >= 2 { &args[args.len() - 2] } else { "" };
+
+                            
                             if let Ok(result) = Command::new(completer_script)
-                                .arg(args.first().unwrap_or(&""))
-                                .arg(args.last().unwrap_or(&""))
-                                .arg(args.get(args.len() - 2).unwrap_or(&""))
+                                .arg(cmd)
+                                .arg(current_word)
+                                .arg(prev_word)
                                 .output() {
-                                let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
-                                buffer.push_str(&result_str);
-                                buffer.push(' ');
-                                write!(stdout, "{} ", result_str)?;
-                                stdout.flush()?;
+
+                                    let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+                                    let remainder = if result_str.starts_with(current_word) {
+                                        &result_str[current_word.len()..]
+                                    } else {
+                                        &result_str
+                                    };
+
+                                    buffer.push_str(&remainder);
+                                    buffer.push(' ');
+                                    write!(stdout, "{} ", result_str)?;
+                                    stdout.flush()?;
 
                                 continue;
                             }
+                                
+                            
                         }
                         
                         if let Some(last_slash_index) = last_token.rfind('/') {
