@@ -143,7 +143,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
 
                                     buffer.push_str(&remainder);
                                     buffer.push(' ');
-                                    write!(stdout, "{} ", result_str)?;
+                                    write!(stdout, "{} ", remainder)?;
                                     stdout.flush()?;
 
                                 continue;
