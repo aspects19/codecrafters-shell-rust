@@ -4,6 +4,7 @@ mod commands;
 mod utils;
 mod multifile_matcher;
 
+use std::collections::HashMap;
 #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
@@ -17,10 +18,8 @@ use crate::terminal::read_line;
 
 fn main() -> Result<()>{
     let available_bins  = bins_array();
+    let mut completer: HashMap<String, String> = HashMap::new();
 
-    let mut completer_script: Option<String> = None;
-    let mut completion_command: Option<String> = None;
-    
     loop {
         print!("$ ");
         io::stdout().flush()?;
@@ -41,7 +40,7 @@ fn main() -> Result<()>{
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
             ["type", other @ ..] => user_bin_type_handler(other),
-            ["complete", rest @ ..] => complete_handler(rest, &mut completer_script, &mut completion_command),
+            ["complete", rest @ ..] => complete_handler(rest, &mut completer),
             [rest @..]=> user_bins_command_handler(rest),
         }
     }
