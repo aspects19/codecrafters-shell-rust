@@ -135,6 +135,12 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                 .output() {
 
                                     let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+
+                                    if result_str.is_empty() {
+                                        write!(stdout, "\x07")?; 
+                                        stdout.flush()?;
+                                        continue; 
+                                    }
                                     let remainder = if result_str.starts_with(current_word) {
                                         &result_str[current_word.len()..]
                                     } else {
