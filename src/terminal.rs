@@ -140,25 +140,39 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                 .arg(prev_word)
                                 .output() {
 
-                                    let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+                                    let result_array = result
+                                        .stdout
+                                        .split(|&b| b == b'\n')
+                                        .map(|s| String::from_utf8_lossy(s).to_string())
+                                        .collect::<Vec<String>>();
 
-                                    if result_str.is_empty() {
-                                        write!(stdout, "\x07")?; 
-                                        stdout.flush()?;
-                                        continue; 
+                                    match result_array.len() {
+                                        0 => {
+                                            write!(stdout, "\x07")?;
+                                            stdout.flush()?;
+                                            continue; 
+                                        },
+                                        1 => {
+                                            let remainder = &result_array[0][current_word.len()..];
+                                            buffer.push_str(remainder);
+                                            buffer.push(' ');
+                                            write!(stdout, "{} ", remainder)?;
+                                            stdout.flush()?;
+                                            continue; 
+                                        },
+                                        _ => {
+                                            if tab_pressed {
+                                                write!(stdout, "\r\n")?;
+                                                for cmd in &result_array {
+                                                    write!(stdout, "{}  ", cmd)?;
+                                                }
+                                                write!(stdout, "\r\n$ {}", buffer)?;
+                                                stdout.flush()?;
+                                                continue; 
+                                            }
+                                        }
                                     }
-                                    let remainder = if result_str.starts_with(current_word) {
-                                        &result_str[current_word.len()..]
-                                    } else {
-                                        &result_str
-                                    };
 
-                                    buffer.push_str(&remainder);
-                                    buffer.push(' ');
-                                    write!(stdout, "{} ", remainder)?;
-                                    stdout.flush()?;
-
-                                continue;
                             }
                                 
                             
@@ -210,7 +224,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                     }
                                     write!(stdout, "\r\n$ {}", buffer)?;
                                     stdout.flush()?;
-
+                                    
                                 } else {
                                     let first = &entry_matches[0][token.len()..];
                                     let last = &entry_matches[entry_matches.len() - 1][token.len()..];

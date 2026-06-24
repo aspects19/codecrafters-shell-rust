@@ -13,6 +13,12 @@ if [ "$COMMAND" = "git" ]; then
         # Filter candidates based on the partial word
         if [[ "set-url" == "$CURRENT_WORD"* ]]; then
             echo "set-url"
+            echo "set-url2"
+            echo "set-url3"
+            echo "set-url4"
+            echo "set-url5"
+            echo "set-url6"
+
         fi
     fi
 fi
