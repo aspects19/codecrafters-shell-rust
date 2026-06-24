@@ -1,7 +1,9 @@
+use std::collections::HashMap;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::os::unix::io::AsRawFd;
 use std::path::Path;
+use std::process::Command;
 
 use crate::multifile_matcher::match_files;
 use crate::utils::write_to_file;
@@ -67,7 +69,7 @@ impl Drop for RawMode {
 }
 
 
-pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
+pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, String>) -> io::Result<String> {
     let _raw_mode = RawMode::enable()?;
     let mut buffer = String::new();
     let mut stdout = io::stdout();
@@ -91,6 +93,20 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                     }
                 },
                 b'\t' => { 
+                    if buffer.ends_with(' ') {
+                        if let Some(complete_script) = completer.get(buffer.trim()) {
+                            if let Ok(result) = Command::new(complete_script) .output() {
+                                let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
+                                buffer.push_str(&result_str);
+                                buffer.push(' ');
+                                write!(stdout, "{} ", result_str)?;
+                                stdout.flush()?;
+
+                                continue;
+                                }
+                        }
+                    }
+
                     let command_matches:Vec<&str> = commands_array
                             .iter()
                             .map(|x| x.as_str())
@@ -98,17 +114,17 @@ pub fn read_line(commands_array: &Vec<String>) -> io::Result<String> {
                             .collect();
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
-                    if let Some((_first_token, second_token)) = buffer.rsplit_once(' ')  {
+                    if let Some((_first_token, last_token)) = buffer.rsplit_once(' ')  {
 
                         let token;
                         let start_path;
                         
-                        if let Some(last_slash_index) = second_token.rfind('/') {
-                            start_path = &second_token[..last_slash_index + 1];
-                            token = second_token[last_slash_index + 1..].to_string();
+                        if let Some(last_slash_index) = last_token.rfind('/') {
+                            start_path = &last_token[..last_slash_index + 1];
+                            token = last_token[last_slash_index + 1..].to_string();
                         } else {
                             start_path = "./";
-                            token = second_token.to_string();
+                            token = last_token.to_string();
                         }
                         
                         let mut entry_matches = fs::read_dir(&start_path)?

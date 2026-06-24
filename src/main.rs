@@ -24,7 +24,7 @@ fn main() -> Result<()>{
         print!("$ ");
         io::stdout().flush()?;
 
-        let input = read_line(&available_bins)?;
+        let input = read_line(&available_bins, &completer)?;
         let command = command_parser(input);
 
         let command: Vec<&str>  = command
