@@ -114,7 +114,7 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
             if let Some(flag_index) = rest.iter().position(|x| *x == "-p") {
                 if let Some(completer) = complete.get(rest[flag_index + 1]) {
                     
-                    println!("complete: -C '{}' {}", completer.trim(), rest[flag_index + 1].trim()); 
+                    println!("complete -C '{}' {}", completer.trim(), rest[flag_index + 1].trim()); 
                 } else {
                     println!("complete: {}: no completion specification", rest[flag_index + 1]); 
                 }
