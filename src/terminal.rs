@@ -95,7 +95,11 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                 b'\t' => { 
                     if buffer.ends_with(' ') {
                         if let Some(completer_script) = completer.get(buffer.trim()) {
-                            if let Ok(result) = Command::new(completer_script).output() {
+                            if let Ok(result) = Command::new(completer_script)
+                                .env("COMP_LINE", &buffer)
+                                .env("COMP_POINT", buffer.len().to_string())
+                                .output() 
+                            {
                                 let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
                                 buffer.push_str(&result_str);
                                 buffer.push(' ');
@@ -129,6 +133,8 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
 
                             
                             if let Ok(result) = Command::new(completer_script)
+                                .env("COMP_LINE", &buffer)
+                                .env("COMP_POINT", buffer.len().to_string())
                                 .arg(cmd)
                                 .arg(current_word)
                                 .arg(prev_word)
