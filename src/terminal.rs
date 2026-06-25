@@ -173,6 +173,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                                     write!(stdout, "\x07")?;
                                                     stdout.flush()?;
                                                 }
+                                                continue;
                                             }
                                         }
                                     }
