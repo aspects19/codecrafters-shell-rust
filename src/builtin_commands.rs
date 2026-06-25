@@ -153,14 +153,18 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
 }
 
 pub fn jobs_handler(_rest: &[&str], jobs: &Vec<Job>) {
-    
-    
+    let latest_job_number = jobs.last().map(|job| job.job_number).unwrap_or(0);
+    let second_latest_job_number = latest_job_number -1;
+
     for job in jobs {
         let Job {job_number, command, status, ..} = job;
 
-        let latest_job = match jobs.last() {
-        Some(_) => &"+",
-        None => &""
+        let latest_job = if *job_number == latest_job_number {
+            "+"
+        } else if *job_number == second_latest_job_number {
+            "-"
+        } else {
+            " "
         };
 
         let padded_status = format!("{:<24.24}", status);
