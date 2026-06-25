@@ -129,3 +129,5 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
         }
     }
 }
+
+pub fn jobs_handler(_rest: &[&str]) {}
