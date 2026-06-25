@@ -122,11 +122,10 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                 .arg(prev_word)
                                 .output() {
 
-                                    let mut result_array = result
-                                        .stdout
-                                        .split(|&b| b == b'\n')
-                                        .map(|s| String::from_utf8_lossy(s).to_string())
-                                        .collect::<Vec<String>>();
+                                    let mut result_array = String::from_utf8_lossy(&result.stdout)
+                                        .lines()
+                                        .map(str::to_string)
+                                        .collect::<Vec<_>>();
 
                                     result_array.sort_unstable();
 
