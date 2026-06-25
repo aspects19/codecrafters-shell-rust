@@ -16,8 +16,10 @@ use crate::command_parser::command_parser;
 use crate::shell::read_line;
 
 struct Job {
-    index: usize,
+    job_number: usize,
     pid: u32,
+    command: String,
+    status: String,
 }
 
 fn main() -> Result<()>{
@@ -44,7 +46,7 @@ fn main() -> Result<()>{
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
-            ["jobs", rest @ ..] => jobs_handler(rest),
+            ["jobs", rest @ ..] => jobs_handler(rest, & jobs),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
             [rest @..]=> user_bins_command_handler(rest, &mut jobs),

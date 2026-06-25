@@ -22,7 +22,6 @@ pub fn echo_handler(rest: &[&str]) {
 }
 
 pub fn bins_array() -> Vec<String> {
-    // let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string(), "xyz_foo".to_string(), "xyz_foo_bar".to_string(), "xyz_foo_bar_baz".to_string(), "cd".to_string(), "ls".to_string(), "pwd".to_string(), "type".to_string()];
     let mut bins: Vec<String> = vec!["echo".to_string(), "exit".to_string()];
     if let Some(paths) = env::var_os("PATH") {
         for path in env::split_paths(&paths) {
@@ -98,15 +97,15 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                     true => {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
-                            // .stdout(Stdio::null()) // TODO: Proper redirection later
-                            // .stderr(Stdio::null())
                             .spawn() {
-                                let index = jobs.len() + 1;
+                                let job_number = jobs.len() + 1;
                                 let pid = output.id();
-                                println!("[{}] {}", index, pid);
+                                println!("[{}] {}", job_number, pid);
                                 jobs.push(Job {
-                                    index,
+                                    job_number,
                                     pid,
+                                    command: args[..args.len() - 1].join(" ").to_string(),
+                                    status: "running".to_string(),
                                 });
 
                         }else { println!("Could not run command {}", rest[0]) }   
@@ -153,4 +152,17 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
     }
 }
 
-pub fn jobs_handler(_rest: &[&str]) {}
+pub fn jobs_handler(rest: &[&str], jobs: &Vec<Job>) {
+    
+    let latest_job = match rest.last() {
+        Some(_) => &"+",
+        None => &""
+        };
+    for job in jobs {
+        let Job {job_number, command, status, ..} = job;
+
+        let padded_status = format!("{:<24.24}", status);
+        
+        println!("[{}]{}  {} {}", job_number, latest_job, padded_status, command);
+    }
+}
