@@ -22,8 +22,7 @@ unsafe extern "C" {
 
 pub struct RawMode {
     original_termios: Termios,
-    fd: i32
-    
+    fd: i32 
 }
 
 impl RawMode {
