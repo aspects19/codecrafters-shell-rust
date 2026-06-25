@@ -1,7 +1,8 @@
 use std::{env, path::Path, process::Command};
 use std::collections::{HashMap, HashSet};
 
-use crate::{terminal::logger, utils::{change_dir, is_executable_available}};
+use crate::shell::logger;
+use crate::{utils::{change_dir, is_executable_available}};
 
 pub fn echo_handler(rest: &[&str]) {
     let redirs: Vec<(usize, &&str)>= rest

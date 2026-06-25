@@ -1,8 +1,8 @@
-pub mod terminal;
 pub mod command_parser;
 mod commands;
 mod utils;
 mod multifile_matcher;
+pub mod shell;
 
 use std::collections::HashMap;
 #[allow(unused_imports)]
@@ -13,7 +13,7 @@ use anyhow::{Ok, Result};
 use crate::commands::{bins_array, complete_handler, echo_handler, user_bin_type_handler, user_bins_command_handler};
 use crate::commands::cd_handler;
 use crate::command_parser::command_parser;
-use crate::terminal::read_line;
+use crate::shell::read_line;
 
 fn main() -> Result<()>{
     let available_bins  = bins_array();
