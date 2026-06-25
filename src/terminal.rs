@@ -153,6 +153,10 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                                 write!(stdout, "\r\n$ {}", buffer)?;
                                                 stdout.flush()?;
                                                 continue; 
+                                            }else {
+                                                tab_pressed = true;
+                                                write!(stdout, "\x07")?;
+                                                stdout.flush()?;
                                             }
                                         }
                                     }
