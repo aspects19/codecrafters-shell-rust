@@ -1,6 +1,8 @@
+use std::process::Stdio;
 use std::{env, path::Path, process::Command};
 use std::collections::{HashMap, HashSet};
 
+use crate::Job;
 use crate::shell::logger;
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -77,7 +79,7 @@ pub fn user_bin_type_handler(other: &[&str]) {
     }
 }
 
-pub fn user_bins_command_handler(rest: &[&str]) {
+pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
     match rest.len() {
         0 => {},
         _ => {
@@ -93,11 +95,21 @@ pub fn user_bins_command_handler(rest: &[&str]) {
                     Some(&(index, _redirector)) => &rest[1..index],
                     None => &rest[1..],
                 };
-                match args.last().eq(&Some(&"&")) {
+                match args.last() == Some(&"&") {
                     true => {
-                        if let Ok(_output) = Command::new(rest[0])
-                            .args(args)
+                        if let Ok(output) = Command::new(rest[0])
+                            .args(&args[..args.len() - 1])
+                            .stdout(Stdio::null()) // TODO: Proper redirection later
+                            .stderr(Stdio::null())
                             .spawn() {
+                                let index = jobs.len() + 1;
+                                let pid = output.id();
+                                println!("[{}] {}", index, pid);
+                                jobs.push(Job {
+                                    index,
+                                    pid,
+                                });
+
                         }else { println!("Could not run command {}", rest[0]) }   
                     },
                     false => {

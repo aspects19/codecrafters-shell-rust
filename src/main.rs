@@ -15,9 +15,15 @@ use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
 
+struct Job {
+    index: usize,
+    pid: u32,
+}
+
 fn main() -> Result<()>{
     let available_bins  = bins_array();
     let mut completer: HashMap<String, String> = HashMap::new();
+    let mut jobs: Vec<Job> = Vec::new();
 
     loop {
         print!("$ ");
@@ -41,7 +47,7 @@ fn main() -> Result<()>{
             ["jobs", rest @ ..] => jobs_handler(rest),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
-            [rest @..]=> user_bins_command_handler(rest),
+            [rest @..]=> user_bins_command_handler(rest, &mut jobs),
         }
     }
     Ok(())
