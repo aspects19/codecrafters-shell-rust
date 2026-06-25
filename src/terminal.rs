@@ -148,7 +148,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                             if tab_pressed {
                                                 write!(stdout, "\r\n")?;
                                                 for cmd in &result_array {
-                                                    write!(stdout, "{}  ", cmd)?;
+                                                    write!(stdout, "{}  ", cmd.trim())?;
                                                 }
                                                 write!(stdout, "\r\n$ {}", buffer)?;
                                                 stdout.flush()?;
