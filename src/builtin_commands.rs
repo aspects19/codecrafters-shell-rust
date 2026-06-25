@@ -93,7 +93,7 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                     Some(&(index, _redirector)) => &rest[1..index],
                     None => &rest[1..],
                 };
-                match args.last() == Some(&"&") && jobs.len() == 1 {
+                match args.last() == Some(&"&") {
                     true => {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
@@ -152,14 +152,16 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
     }
 }
 
-pub fn jobs_handler(rest: &[&str], jobs: &Vec<Job>) {
+pub fn jobs_handler(_rest: &[&str], jobs: &Vec<Job>) {
     
-    let latest_job = match rest.last() {
+    
+    for job in jobs {
+        let Job {job_number, command, status, ..} = job;
+
+        let latest_job = match jobs.last() {
         Some(_) => &"+",
         None => &""
         };
-    for job in jobs {
-        let Job {job_number, command, status, ..} = job;
 
         let padded_status = format!("{:<24.24}", status);
         
