@@ -101,6 +101,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
                     if let Some((_first_token, last_token)) = buffer.rsplit_once(' ')  {
+                        let last_token = last_token.to_string();
 
                         let token;
                         let start_path;
@@ -153,9 +154,25 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                                 stdout.flush()?;
                                                 continue; 
                                             }else {
-                                                tab_pressed = true;
-                                                write!(stdout, "\x07")?;
-                                                stdout.flush()?;
+                                                let first = &result_array[0][current_word.len()..];
+                                                let last = &result_array[result_array.len() - 1][current_word.len()..];
+
+                                                let common_prefix = first
+                                                    .chars()
+                                                    .zip(last.chars())
+                                                    .take_while(|(a,b)| a == b)
+                                                    .map(|(a, _)| a)
+                                                    .collect::<String>();
+                                                if !common_prefix.is_empty() {
+                                                    let entry = &common_prefix;
+                                                    buffer.push_str(entry);
+                                                    write!(stdout, "{}", entry)?;
+                                                    stdout.flush()?;
+                                                } else {
+                                                    tab_pressed = true;
+                                                    write!(stdout, "\x07")?;
+                                                    stdout.flush()?;
+                                                }
                                             }
                                         }
                                     }
