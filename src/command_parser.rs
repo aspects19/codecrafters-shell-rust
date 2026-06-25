@@ -7,11 +7,8 @@ enum ParserState {
 
 pub fn command_parser(command: String) -> Vec<String> {
     let mut parse_state = ParserState::Normal; 
-
     let mut full_command: Vec<String> = Vec::new();
-
     let mut token = String::new();
-
     let mut escaped = false;
 
     command

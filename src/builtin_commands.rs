@@ -93,12 +93,24 @@ pub fn user_bins_command_handler(rest: &[&str]) {
                     Some(&(index, _redirector)) => &rest[1..index],
                     None => &rest[1..],
                 };
-                if let Ok(output) = Command::new(rest[0])
-                    .args(args)
-                    .output() {
-                        
-                        logger(rest, redirs, &output.stdout, &output.stderr);
-                    }else { println!("Could not run command {}", rest[0]) }            
+                match args.last().eq(&Some(&"&")) {
+                    true => {
+                        if let Ok(_output) = Command::new(rest[0])
+                            .args(args)
+                            .spawn() {
+                        }else { println!("Could not run command {}", rest[0]) }   
+                    },
+                    false => {
+                        if let Ok(output) = Command::new(rest[0])
+                            .args(args)
+                            .output() {
+                                
+                                logger(rest, redirs, &output.stdout, &output.stderr);
+                        }else { println!("Could not run command {}", rest[0]) }   
+                    }
+                }
+
+                         
                 
             }else {
                 println!("{}: command not found",rest[0])
