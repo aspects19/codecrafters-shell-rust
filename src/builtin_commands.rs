@@ -1,4 +1,3 @@
-use std::process::Stdio;
 use std::{env, path::Path, process::Command};
 use std::collections::{HashMap, HashSet};
 
@@ -99,8 +98,8 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                     true => {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
-                            .stdout(Stdio::null()) // TODO: Proper redirection later
-                            .stderr(Stdio::null())
+                            // .stdout(Stdio::null()) // TODO: Proper redirection later
+                            // .stderr(Stdio::null())
                             .spawn() {
                                 let index = jobs.len() + 1;
                                 let pid = output.id();
