@@ -93,24 +93,6 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                     }
                 },
                 b'\t' => { 
-                    if buffer.ends_with(' ') {
-                        if let Some(completer_script) = completer.get(buffer.trim()) {
-                            if let Ok(result) = Command::new(completer_script)
-                                .env("COMP_LINE", &buffer)
-                                .env("COMP_POINT", buffer.len().to_string())
-                                .output() 
-                            {
-                                let result_str = String::from_utf8_lossy(&result.stdout).trim().to_string();
-                                buffer.push_str(&result_str);
-                                buffer.push(' ');
-                                write!(stdout, "{} ", result_str)?;
-                                stdout.flush()?;
-
-                                continue;
-                            }
-                        }
-                    }
-
                     let command_matches:Vec<&str> = commands_array
                         .iter()
                         .map(|x| x.as_str())
@@ -118,7 +100,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                         .collect();
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
-                    if let Some((_first_token, last_token)) = buffer.rsplit_once(' ')  {
+                    if let Some((_first_token, last_token)) = buffer.trim().rsplit_once(' ')  {
 
                         let token;
                         let start_path;
@@ -140,11 +122,13 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                 .arg(prev_word)
                                 .output() {
 
-                                    let result_array = result
+                                    let mut result_array = result
                                         .stdout
                                         .split(|&b| b == b'\n')
                                         .map(|s| String::from_utf8_lossy(s).to_string())
                                         .collect::<Vec<String>>();
+
+                                    result_array.sort_unstable();
 
                                     match result_array.len() {
                                         0 => {
@@ -224,7 +208,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                                     }
                                     write!(stdout, "\r\n$ {}", buffer)?;
                                     stdout.flush()?;
-                                    
+
                                 } else {
                                     let first = &entry_matches[0][token.len()..];
                                     let last = &entry_matches[entry_matches.len() - 1][token.len()..];

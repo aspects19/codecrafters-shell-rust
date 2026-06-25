@@ -1,24 +1,19 @@
 #!/bin/bash
-
-# Log the received arguments to verify your shell's output
-echo "Invoked with: argv[1]='$1' | argv[2]='$2' | argv[3]='$3'" >> completer_debug.log
-
 COMMAND=$1
 CURRENT_WORD=$2
-PREV_WORD=$3
 
-# Mock logic matching the tester's expectations
 if [ "$COMMAND" = "git" ]; then
-    if [ "$PREV_WORD" = "remote" ]; then
-        # Filter candidates based on the partial word
-        if [[ "set-url" == "$CURRENT_WORD"* ]]; then
-            echo "set-url"
-            echo "set-url2"
-            echo "set-url3"
-            echo "set-url4"
-            echo "set-url5"
-            echo "set-url6"
-
-        fi
+    # If the user typed "git " with no command yet, return all three
+    if [ -z "$CURRENT_WORD" ]; then
+        echo "add"
+        echo "commit"
+        echo "push"
+    else
+        # If they started typing, filter the candidates based on prefix
+        for cmd in add commit push; do
+            if [[ "$cmd" == "$CURRENT_WORD"* ]]; then
+                echo "$cmd"
+            fi
+        done
     fi
 fi
