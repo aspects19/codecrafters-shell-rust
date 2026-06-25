@@ -122,7 +122,9 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
                 if rest.len() > flag_index + 2 {
                     complete.insert(rest[flag_index + 2].to_string(), rest[flag_index + 1].to_string());
                 }
-            }
+            } else if let Some(flag_index) = rest.iter().position(|x| *x == "-r") {
+                complete.remove(rest[flag_index + 1]);
+            } 
 
         }
     }

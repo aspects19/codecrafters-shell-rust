@@ -1,5 +1,5 @@
 pub mod command_parser;
-mod commands;
+mod builtin_commands;
 mod utils;
 mod multifile_matcher;
 pub mod shell;
@@ -10,8 +10,8 @@ use std::io::{self, Write};
 use std::env;
 use anyhow::{Ok, Result};
 
-use crate::commands::{bins_array, complete_handler, echo_handler, user_bin_type_handler, user_bins_command_handler};
-use crate::commands::cd_handler;
+use crate::builtin_commands::{bins_array, complete_handler, echo_handler, user_bin_type_handler, user_bins_command_handler};
+use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
 
