@@ -100,12 +100,12 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                         .collect();
                     let _ = match_files(command_matches, &mut buffer, &mut stdout, &mut tab_pressed);
 
-                    if let Some((_first_token, last_token)) = buffer.trim().rsplit_once(' ')  {
+                    if let Some((_first_token, last_token)) = buffer.rsplit_once(' ')  {
 
                         let token;
                         let start_path;
 
-                        let args = buffer.split_whitespace().collect::<Vec<&str>>();
+                        let args = buffer.split(" ").collect::<Vec<&str>>();
 
                         if let Some(completer_script) = completer.get(&args[0].to_string()) {
                             
