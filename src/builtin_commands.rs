@@ -104,7 +104,7 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                                 jobs.push(Job {
                                     job_number,
                                     pid,
-                                    command: args[..args.len() - 1].join(" ").to_string(),
+                                    command: rest[..args.len()].join(" ").to_string(),
                                     status: "running".to_string(),
                                 });
 
