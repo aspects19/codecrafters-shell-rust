@@ -93,7 +93,7 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                     Some(&(index, _redirector)) => &rest[1..index],
                     None => &rest[1..],
                 };
-                match args.last() == Some(&"&") {
+                match args.last() == Some(&"&") && jobs.len() == 1 {
                     true => {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
@@ -104,7 +104,7 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                                 jobs.push(Job {
                                     job_number,
                                     pid,
-                                    command: rest[..args.len()].join(" ").to_string(),
+                                    command: rest.join(" ").to_string(),
                                     status: "running".to_string(),
                                 });
 
