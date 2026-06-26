@@ -168,8 +168,6 @@ pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
         } else {
             " "
         };
-
-        // let _ = &job.command.pop();
         
         if let Ok(Some(status)) = job.output.try_wait() {
             if status.success() {
