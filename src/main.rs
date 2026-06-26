@@ -12,7 +12,7 @@ use std::env;
 use std::process::Child;
 use anyhow::{Ok, Result};
 
-use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, user_bin_type_handler, user_bins_command_handler};
+use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, jobs_reaper, user_bin_type_handler, user_bins_command_handler};
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
@@ -52,7 +52,7 @@ fn main() -> Result<()>{
     };
 
     loop {
-        let _ = &mut shell.jobs.retain(|job| job.status != JobStatus::Done);
+        jobs_reaper(&mut shell.jobs);
         print!("$ ");
         io::stdout().flush()?;
 
@@ -71,7 +71,7 @@ fn main() -> Result<()>{
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
-            ["jobs", rest @ ..] => jobs_handler(rest, &mut shell.jobs),
+            ["jobs"] => jobs_handler( &mut shell.jobs),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
             [rest @..]=> user_bins_command_handler(rest, &mut shell),

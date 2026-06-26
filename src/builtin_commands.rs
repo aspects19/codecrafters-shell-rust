@@ -154,8 +154,8 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
     }
 }
 
-pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
-    // let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+pub fn jobs_handler(jobs: &mut Vec<Job>) {
+    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
@@ -180,5 +180,37 @@ pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
         let padded_status = format!("{:<24.24}", job.status.to_string());
 
         println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
+    }
+}
+
+pub fn jobs_reaper(jobs: &mut Vec<Job>) {
+    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+
+    let last = jobs.len().saturating_sub(1);
+    let second_last = jobs.len().saturating_sub(2);
+
+    for (i, job) in jobs.iter_mut().enumerate() {
+
+        let marker = if i == last {
+            "+"
+        } else if i == second_last {
+            "-"
+        } else {
+            " "
+        };
+        
+        if let Ok(Some(status)) = job.output.try_wait() {
+            if status.success() {
+                job.status = JobStatus::Done;
+                let _ = &job.command.pop();
+            }
+        }
+
+        if job.status == JobStatus::Done {
+
+            let padded_status = format!("{:<24.24}", job.status.to_string());
+            println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
+            
+        }
     }
 }
