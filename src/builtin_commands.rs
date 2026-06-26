@@ -193,7 +193,7 @@ pub fn jobs_handler(shell: &mut Shell) {
 pub fn jobs_reaper(shell: &mut Shell) {
     let jobs = &mut shell.jobs;
 
-    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+    // let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
@@ -228,6 +228,7 @@ pub fn jobs_reaper(shell: &mut Shell) {
             
         }
     }
+    
 
     shell.next_job_number = max_job_number + 1;
 }
