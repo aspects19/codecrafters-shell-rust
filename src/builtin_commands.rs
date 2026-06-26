@@ -155,8 +155,8 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
 }
 
 pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
-    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
-    
+    // let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
 

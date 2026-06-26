@@ -52,6 +52,7 @@ fn main() -> Result<()>{
     };
 
     loop {
+        let _ = &mut shell.jobs.retain(|job| job.status != JobStatus::Done);
         print!("$ ");
         io::stdout().flush()?;
 
