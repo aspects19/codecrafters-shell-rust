@@ -227,9 +227,9 @@ pub fn jobs_reaper(shell: &mut Shell) {
             println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
             
         }
-        let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
     }
-    
+
+    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     shell.next_job_number = max_job_number + 1;
 }
