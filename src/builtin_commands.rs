@@ -1,7 +1,7 @@
-use std::{env, path::Path, process::Command};
+use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
-use crate::Job;
+use crate::{Job, JobStatus};
 use crate::shell::logger;
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -104,8 +104,9 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                                 jobs.push(Job {
                                     job_number,
                                     pid,
+                                    output: output,
                                     command: rest.join(" ").to_string(),
-                                    status: "running".to_string(),
+                                    status: JobStatus::Running,
                                 });
 
                         }else { println!("Could not run command {}", rest[0]) }   
@@ -152,23 +153,33 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
     }
 }
 
-pub fn jobs_handler(_rest: &[&str], jobs: &Vec<Job>) {
+pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
     let latest_job_number = jobs.last().map(|job| job.job_number).unwrap_or(0);
-    let second_latest_job_number = latest_job_number -1;
+    let second_latest_job_number = latest_job_number.saturating_sub(1);
+
+    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     for job in jobs {
-        let Job {job_number, command, status, ..} = job;
 
-        let latest_job = if *job_number == latest_job_number {
+        let latest_job = if job.job_number == latest_job_number {
             "+"
-        } else if *job_number == second_latest_job_number {
+        } else if job.job_number == second_latest_job_number {
             "-"
         } else {
             " "
         };
 
-        let padded_status = format!("{:<24.24}", status);
         
-        println!("[{}]{}  {} {}", job_number, latest_job, padded_status, command);
+        if let Ok(Some(status)) = job.output.try_wait() {
+            if status.success() {
+                job.status = JobStatus::Done;
+                
+            }
+        }
+        
+
+        let padded_status = format!("{:<24.24}", job.status.to_string());
+
+        println!("[{}]{}  {} {}", job.job_number, latest_job, padded_status, job.command);
     }
 }
