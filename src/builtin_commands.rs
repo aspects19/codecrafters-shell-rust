@@ -98,7 +98,6 @@ pub fn user_bins_command_handler(rest: &[&str], shell: &mut Shell) {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
                             .spawn() {
-                                shell.next_job_number += 1;
                                 let job_number = shell.next_job_number;
                                 let pid = output.id();
                                 println!("[{}] {}", job_number, pid);
@@ -154,11 +153,14 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
     }
 }
 
-pub fn jobs_handler(jobs: &mut Vec<Job>) {
+pub fn jobs_handler(shell: &mut Shell) {
+    let jobs = &mut shell.jobs;
     let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
+
+    let mut max_job_number = 0;
 
     for (i, job) in jobs.iter_mut().enumerate() {
 
@@ -177,17 +179,26 @@ pub fn jobs_handler(jobs: &mut Vec<Job>) {
             }
         }
 
+        if job.job_number.max(max_job_number) > max_job_number {
+            max_job_number = job.job_number;
+        }
+
         let padded_status = format!("{:<24.24}", job.status.to_string());
 
         println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
     }
+    shell.next_job_number = max_job_number + 1;
 }
 
-pub fn jobs_reaper(jobs: &mut Vec<Job>) {
+pub fn jobs_reaper(shell: &mut Shell) {
+    let jobs = &mut shell.jobs;
+
     let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
+
+    let mut max_job_number = 0;
 
     for (i, job) in jobs.iter_mut().enumerate() {
 
@@ -204,6 +215,10 @@ pub fn jobs_reaper(jobs: &mut Vec<Job>) {
                 job.status = JobStatus::Done;
                 let _ = &job.command.pop();
             }
+        }
+
+        if job.job_number.max(max_job_number) > max_job_number {
+            max_job_number = job.job_number;
         }
 
         if job.status == JobStatus::Done {
@@ -213,4 +228,6 @@ pub fn jobs_reaper(jobs: &mut Vec<Job>) {
             
         }
     }
+
+    shell.next_job_number = max_job_number + 1;
 }

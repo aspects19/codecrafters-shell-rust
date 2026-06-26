@@ -52,7 +52,7 @@ fn main() -> Result<()>{
     };
 
     loop {
-        jobs_reaper(&mut shell.jobs);
+        jobs_reaper(&mut shell);
         print!("$ ");
         io::stdout().flush()?;
 
@@ -71,7 +71,7 @@ fn main() -> Result<()>{
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
-            ["jobs"] => jobs_handler( &mut shell.jobs),
+            ["jobs"] => jobs_handler( &mut shell),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
             [rest @..]=> user_bins_command_handler(rest, &mut shell),
