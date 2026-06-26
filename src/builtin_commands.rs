@@ -1,7 +1,7 @@
 use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
-use crate::{Job, JobStatus};
+use crate::{Job, JobStatus, Shell};
 use crate::shell::logger;
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -77,7 +77,7 @@ pub fn user_bin_type_handler(other: &[&str]) {
     }
 }
 
-pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
+pub fn user_bins_command_handler(rest: &[&str], shell: &mut Shell) {
     match rest.len() {
         0 => {},
         _ => {
@@ -98,10 +98,11 @@ pub fn user_bins_command_handler(rest: &[&str], jobs: &mut Vec<Job>) {
                         if let Ok(output) = Command::new(rest[0])
                             .args(&args[..args.len() - 1])
                             .spawn() {
-                                let job_number = jobs.len() + 1;
+                                shell.next_job_number += 1;
+                                let job_number = shell.next_job_number;
                                 let pid = output.id();
                                 println!("[{}] {}", job_number, pid);
-                                jobs.push(Job {
+                                shell.jobs.push(Job {
                                     job_number,
                                     pid,
                                     output: output,
@@ -154,16 +155,16 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
 }
 
 pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
-    let latest_job_number = jobs.last().map(|job| job.job_number).unwrap_or(0);
-    let second_latest_job_number = latest_job_number.saturating_sub(1);
-
     let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+    
+    let last = jobs.len().saturating_sub(1);
+    let second_last = jobs.len().saturating_sub(2);
 
-    for job in jobs {
+    for (i, job) in jobs.iter_mut().enumerate() {
 
-        let latest_job = if job.job_number == latest_job_number {
+        let marker = if i == last {
             "+"
-        } else if job.job_number == second_latest_job_number {
+        } else if i == second_last {
             "-"
         } else {
             " "
@@ -175,10 +176,9 @@ pub fn jobs_handler(_rest: &[&str], jobs: &mut Vec<Job>) {
                 let _ = &job.command.pop();
             }
         }
-        
 
         let padded_status = format!("{:<24.24}", job.status.to_string());
 
-        println!("[{}]{}  {} {}", job.job_number, latest_job, padded_status, job.command);
+        println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
     }
 }

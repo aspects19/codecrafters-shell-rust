@@ -30,6 +30,11 @@ impl fmt::Display for JobStatus {
         }
     }
 }
+
+struct Shell {
+    next_job_number: usize,
+    jobs: Vec<Job>,
+}
 struct Job {
     job_number: usize,
     pid: u32,
@@ -41,7 +46,10 @@ struct Job {
 fn main() -> Result<()>{
     let available_bins  = bins_array();
     let mut completer: HashMap<String, String> = HashMap::new();
-    let mut jobs: Vec<Job> = Vec::new();
+    let mut shell: Shell = Shell {
+        next_job_number: 0,
+        jobs: Vec::new()
+    };
 
     loop {
         print!("$ ");
@@ -62,10 +70,10 @@ fn main() -> Result<()>{
             ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
             ["pwd"] => println!("{}", env::current_dir()?.display()),
             ["cd", path @ ..] => cd_handler(path),
-            ["jobs", rest @ ..] => jobs_handler(rest, &mut jobs),
+            ["jobs", rest @ ..] => jobs_handler(rest, &mut shell.jobs),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
-            [rest @..]=> user_bins_command_handler(rest, &mut jobs),
+            [rest @..]=> user_bins_command_handler(rest, &mut shell),
         }
     }
     Ok(())
