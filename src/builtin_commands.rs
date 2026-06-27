@@ -155,7 +155,6 @@ pub fn complete_handler(rest: &[&str],  complete: &mut HashMap<String, String>) 
 
 pub fn jobs_handler(shell: &mut Shell) {
     let jobs = &mut shell.jobs;
-    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
@@ -187,7 +186,18 @@ pub fn jobs_handler(shell: &mut Shell) {
 
         println!("[{}]{}  {} {}", job.job_number, marker, padded_status, job.command);
     }
-    shell.next_job_number = max_job_number + 1;
+    shell.next_job_number = max_job_number + 1;let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
+
+    let occupied_job_numbers: HashSet<usize> = jobs
+        .iter()
+        .map(|job| job.job_number)
+        .collect();
+    let mut min_job_number = 1;
+
+    while occupied_job_numbers.contains(&min_job_number) {
+        min_job_number += 1;
+    }
+    shell.next_job_number = min_job_number;
 }
 
 pub fn jobs_reaper(shell: &mut Shell) {
