@@ -193,12 +193,8 @@ pub fn jobs_handler(shell: &mut Shell) {
 pub fn jobs_reaper(shell: &mut Shell) {
     let jobs = &mut shell.jobs;
 
-    let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
-
     let last = jobs.len().saturating_sub(1);
     let second_last = jobs.len().saturating_sub(2);
-
-    let mut max_job_number = 0;
 
     for (i, job) in jobs.iter_mut().enumerate() {
 
@@ -217,10 +213,6 @@ pub fn jobs_reaper(shell: &mut Shell) {
             }
         }
 
-        if job.job_number.max(max_job_number) > max_job_number {
-            max_job_number = job.job_number;
-        }
-
         if job.status == JobStatus::Done {
 
             let padded_status = format!("{:<24.24}", job.status.to_string());
@@ -228,8 +220,16 @@ pub fn jobs_reaper(shell: &mut Shell) {
             
         }
     }
-
     let _ = &mut jobs.retain(|job| job.status != JobStatus::Done);
 
-    shell.next_job_number = max_job_number + 1;
+    let occupied_job_numbers: HashSet<usize> = jobs
+        .iter()
+        .map(|job| job.job_number)
+        .collect();
+    let mut min_job_number = 1;
+
+    while occupied_job_numbers.contains(&min_job_number) {
+        min_job_number += 1;
+    }
+    shell.next_job_number = min_job_number;
 }
