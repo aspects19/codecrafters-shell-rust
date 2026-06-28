@@ -138,12 +138,16 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
                 _ => {
                     let mut prev_command_stdout: Option<Child>= None;
 
+                    let last_index = command_array.len().checked_sub(1);
+
                     for (i, command ) in command_array.iter().enumerate() {
                         if let Some(_executable_path) = is_executable_available(command[0]) { 
+                            let stdin = if i == 0 {Stdio::inherit()} else {Stdio::from(prev_command_stdout.take().unwrap().stdout.unwrap())};
+                            let stdout = if i == last_index.unwrap() {Stdio::inherit()} else {Stdio::piped()};
                             if let Ok(output) = Command::new(command[0])
                                 .args(&command[1..])
-                                .stdin(if i == 0 {Stdio::inherit()} else {Stdio::from(prev_command_stdout.take().expect("Couldnt consume Some").stdout.expect("couldnt comsume some2"))})
-                                .stdout(Stdio::piped())
+                                .stdin(stdin)
+                                .stdout(stdout)
                                 .spawn() {
                                     prev_command_stdout = Some(output);
                                 } else {
@@ -156,8 +160,8 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
                             break;
                         } 
                     }
-                    let output = prev_command_stdout.expect("Couldnt extract Child from Optiom");
-                    let output = output.wait_with_output().expect("Couldnt get Output off a Result");
+                    let output = prev_command_stdout.unwrap();
+                    let output = output.wait_with_output().unwrap();
 
                     let result = String::from_utf8_lossy(&output.stdout);
 
