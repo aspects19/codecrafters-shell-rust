@@ -161,7 +161,7 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
 
                     let result = String::from_utf8_lossy(&output.stdout);
 
-                    println!("{}", result.trim())
+                    println!("{}", result.trim_end())
                 }
             }
 
