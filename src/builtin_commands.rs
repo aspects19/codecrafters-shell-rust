@@ -1,3 +1,4 @@
+use std::process::{Child, Stdio};
 use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
@@ -77,55 +78,94 @@ pub fn user_bin_type_handler(other: &[&str]) {
     }
 }
 
-pub fn user_bins_command_handler(rest: &[&str], shell: &mut Shell) {
+pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
     match rest.len() {
         0 => {},
         _ => {
-            if let Some(_executable_path) = is_executable_available(rest[0]) { 
+            let command_array = rest
+                .split(|&x| x == "|")
+                .map(|chunk| chunk.to_vec())
+                .collect::<Vec<Vec<&str>>>();
 
-                let redirs: Vec<(usize, &&str)>= rest
-                    .into_iter()
-                    .enumerate()
-                    .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
-                    .collect();
+            match command_array.len() {
+                1 => {
+                        if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-                let args: &[&str] = match redirs.first() {
-                    Some(&(index, _redirector)) => &rest[1..index],
-                    None => &rest[1..],
-                };
-                match args.last() == Some(&"&") {
-                    true => {
-                        if let Ok(output) = Command::new(rest[0])
-                            .args(&args[..args.len() - 1])
-                            .spawn() {
-                                let job_number = shell.next_job_number;
-                                let pid = output.id();
-                                println!("[{}] {}", job_number, pid);
-                                shell.jobs.push(Job {
-                                    job_number,
-                                    pid,
-                                    output: output,
-                                    command: rest.join(" ").to_string(),
-                                    status: JobStatus::Running,
-                                });
+                        let redirs: Vec<(usize, &&str)>= rest
+                            .into_iter()
+                            .enumerate()
+                            .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
+                            .collect();
 
-                        }else { println!("Could not run command {}", rest[0]) }   
-                    },
-                    false => {
-                        if let Ok(output) = Command::new(rest[0])
-                            .args(args)
-                            .output() {
+                        let args: &[&str] = match redirs.first() {
+                            Some(&(index, _redirector)) => &rest[1..index],
+                            None => &rest[1..],
+                        };
+                        match args.last() == Some(&"&") {
+                            true => {
+                                if let Ok(output) = Command::new(rest[0])
+                                    .args(&args[..args.len() - 1])
+                                    .spawn() {
+                                        let job_number = shell.next_job_number;
+                                        let pid = output.id();
+                                        println!("[{}] {}", job_number, pid);
+                                        shell.jobs.push(Job {
+                                            job_number,
+                                            pid,
+                                            output: output,
+                                            command: rest.join(" ").to_string(),
+                                            status: JobStatus::Running,
+                                        });
+
+                                }else { println!("Could not run command {}", rest[0]) }   
+                            },
+                            false => {
+                                if let Ok(output) = Command::new(rest[0])
+                                    .args(args)
+                                    .output() {
+                                        
+                                        logger(rest, redirs, &output.stdout, &output.stderr);
+                                }else { println!("Could not run command {}", rest[0]) }   
+                            }
+                        }
+
                                 
-                                logger(rest, redirs, &output.stdout, &output.stderr);
-                        }else { println!("Could not run command {}", rest[0]) }   
+                        
+                    }else {
+                        println!("{}: command not found",rest[0])
                     }
                 }
+                _ => {
+                    let mut prev_command_stdout: Option<Child>= None;
 
-                         
-                
-            }else {
-                println!("{}: command not found",rest[0])
+                    for (i, command ) in command_array.iter().enumerate() {
+                        if let Some(_executable_path) = is_executable_available(command[0]) { 
+                            if let Ok(output) = Command::new(command[0])
+                                .args(&command[1..])
+                                .stdin(if i == 0 {Stdio::inherit()} else {Stdio::from(prev_command_stdout.take().expect("Couldnt consume Some").stdout.expect("couldnt comsume some2"))})
+                                .stdout(Stdio::piped())
+                                .spawn() {
+                                    prev_command_stdout = Some(output);
+                                } else {
+                                    println!("Error occured while executing {}", command[0]);
+                                    break;
+                                }
+
+                        }else {
+                            println!("{}: command not found",rest[0]);
+                            break;
+                        } 
+                    }
+                    let output = prev_command_stdout.expect("COuldnt extract Child from Optiom");
+                    let some_other_stuff = output.wait_with_output().expect("Couldnt get Output off a Result");
+
+                    let result = String::from_utf8_lossy(&some_other_stuff.stdout);
+
+                    println!("{}", result)
+                }
             }
+
+            
         }
     }
 }

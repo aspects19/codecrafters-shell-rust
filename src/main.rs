@@ -6,13 +6,13 @@ pub mod shell;
 
 use core::fmt;
 use std::collections::HashMap;
-#[allow(unused_imports)]
+// #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
 use std::process::Child;
 use anyhow::{Ok, Result};
 
-use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, jobs_reaper, user_bin_type_handler, user_bins_command_handler};
+use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, jobs_reaper, user_bin_type_handler, bins_command_handler};
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
@@ -35,6 +35,13 @@ struct Shell {
     next_job_number: usize,
     jobs: Vec<Job>,
 }
+
+// enum Command { //Refactor later for Now Duplication is Ok
+//     Simple(String),
+//     Redirected(String, String),
+//     Piped(Vec<String>),
+//     //Sequence(Vec<Command>), && handler
+// }
 struct Job {
     job_number: usize,
     pid: u32,
@@ -74,7 +81,7 @@ fn main() -> Result<()>{
             ["jobs"] => jobs_handler( &mut shell),
             ["type", other @ ..] => user_bin_type_handler(other),
             ["complete", rest @ ..] => complete_handler(rest, &mut completer),
-            [rest @..]=> user_bins_command_handler(rest, &mut shell),
+            [rest @..]=> bins_command_handler(rest, &mut shell),
         }
     }
     Ok(())
