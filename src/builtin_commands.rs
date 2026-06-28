@@ -156,12 +156,12 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
                             break;
                         } 
                     }
-                    let output = prev_command_stdout.expect("COuldnt extract Child from Optiom");
-                    let some_other_stuff = output.wait_with_output().expect("Couldnt get Output off a Result");
+                    let output = prev_command_stdout.expect("Couldnt extract Child from Optiom");
+                    let output = output.wait_with_output().expect("Couldnt get Output off a Result");
 
-                    let result = String::from_utf8_lossy(&some_other_stuff.stdout);
+                    let result = String::from_utf8_lossy(&output.stdout);
 
-                    println!("{}", result)
+                    println!("{}", result.trim())
                 }
             }
 
