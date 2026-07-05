@@ -5,7 +5,7 @@ enum ParserState {
     DoubleQuote,
 }
 
-pub fn command_parser(command: String) -> Vec<String> {
+pub fn command_parser(command: String) -> Vec<Vec<String>> {
     let mut parse_state = ParserState::Normal; 
     let mut full_command: Vec<String> = Vec::new();
     let mut token = String::new();
@@ -58,5 +58,9 @@ pub fn command_parser(command: String) -> Vec<String> {
         if !token.is_empty() {
             full_command.push(token);
         }
-        full_command
+        let command_arrays = full_command
+            .split(|x| x == "|")
+            .map(|x| x.to_vec())
+            .collect::<Vec<Vec<String>>>();
+        command_arrays
 }

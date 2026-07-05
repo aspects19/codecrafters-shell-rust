@@ -6,16 +6,21 @@ pub mod shell;
 
 use core::fmt;
 use std::collections::HashMap;
-// #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
-use std::process::Child;
+use std::ops::ControlFlow;
+use std::process::{Child, ChildStdout};
 use anyhow::{Ok, Result};
 
 use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, jobs_reaper, user_bin_type_handler, bins_command_handler};
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
+
+struct PipelineState{
+    previous_external_stdout: Option<ChildStdout>,
+    previous_builtin_output: Option<String>,
+}
 
 #[derive(Debug, PartialEq, Eq)]
 enum  JobStatus {
@@ -36,12 +41,6 @@ struct Shell {
     jobs: Vec<Job>,
 }
 
-// enum Command { //Refactor later for Now Duplication is Ok
-//     Simple(String),
-//     Redirected(String, String),
-//     Piped(Vec<String>),
-//     //Sequence(Vec<Command>), && handler
-// }
 struct Job {
     job_number: usize,
     pid: u32,
@@ -58,30 +57,48 @@ fn main() -> Result<()>{
         jobs: Vec::new()
     };
 
-    loop {
+    'outer :loop {
         jobs_reaper(&mut shell);
         print!("$ ");
         io::stdout().flush()?;
 
         let input = read_line(&available_bins, &completer)?;
-        let command = command_parser(input);
+        let command_array = command_parser(input);
 
-        let command: Vec<&str>  = command
-            .iter()
-            .map(|s| s.as_str())
-            .collect();  
+        let mut children = Vec::new();
 
-        match command.as_slice() {
-            ["exit"] => break,
-            ["echo", rest @ ..] => echo_handler(rest),
-            ["type"] => println!("type"),
-            ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
-            ["pwd"] => println!("{}", env::current_dir()?.display()),
-            ["cd", path @ ..] => cd_handler(path),
-            ["jobs"] => jobs_handler( &mut shell),
-            ["type", other @ ..] => user_bin_type_handler(other),
-            ["complete", rest @ ..] => complete_handler(rest, &mut completer),
-            [rest @..]=> bins_command_handler(rest, &mut shell),
+        let mut state = PipelineState {
+            previous_external_stdout: None,
+            previous_builtin_output: None
+        };
+
+        let background = command_array.last().map_or(false, |cmd| cmd.last().map_or(false, |s| s == "&"));
+
+        let last_index = command_array.len().saturating_sub(1);
+        for (i, command) in command_array.iter().enumerate() {
+
+            let is_last_command = i == last_index;
+
+            let command: Vec<&str>  = command
+                .iter()
+                .map(|s| s.as_str())
+                .collect();  
+
+            match command.as_slice() {
+                ["exit"] => break 'outer,
+                ["echo", rest @ ..] => echo_handler(rest, &mut state, is_last_command),
+                ["type"] => println!("type"),
+                ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
+                ["pwd"] => println!("{}", env::current_dir()?.display()),
+                ["cd", path @ ..] => cd_handler(path),
+                ["jobs"] => jobs_handler( &mut shell),
+                ["type", other @ ..] => user_bin_type_handler(other),
+                ["complete", rest @ ..] => complete_handler(rest, &mut completer),
+                [rest @..]=> match bins_command_handler(rest, &mut shell, &mut state, is_last_command, &mut children, background) {
+                    ControlFlow::Break(()) => break 'outer,
+                    ControlFlow::Continue(()) => (),
+                },
+            }
         }
     }
     Ok(())

@@ -1,25 +1,21 @@
+use std::io::Write;
+use std::ops::ControlFlow;
 use std::process::{Child, Stdio};
 use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
-use crate::{Job, JobStatus, Shell};
-use crate::shell::logger;
+use crate::{Job, JobStatus, PipelineState, Shell};
 use crate::{utils::{change_dir, is_executable_available}};
 
-pub fn echo_handler(rest: &[&str]) {
-    let redirs: Vec<(usize, &&str)>= rest
-        .into_iter()
-        .enumerate()
-        .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>"  || **value == "2>>")
-        .collect();
-    let args: &[&str] = match redirs.first() {
-        Some(redirs) => &rest[..redirs.0],
-        None => &rest,
-    };
-    let mut args = args.join(" ").into_bytes();
-    args.push(b'\n');
-
-    logger(rest, redirs, &args, &[]);
+pub fn echo_handler(rest: &[&str], state: &mut PipelineState, is_last_command: bool) {
+    let mut output = rest.join(" ");
+    output.push('\n');
+    if is_last_command {
+        print!("{}", output);
+    } else {
+        state.previous_builtin_output = Some(output);
+        state.previous_external_stdout = None;
+    }
 }
 
 pub fn bins_array() -> Vec<String> {
@@ -78,97 +74,79 @@ pub fn user_bin_type_handler(other: &[&str]) {
     }
 }
 
-pub fn bins_command_handler(rest: &[&str], shell: &mut Shell) {
+pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut PipelineState, is_last_command: bool, children: &mut Vec<Child>, background: bool) -> ControlFlow<()> {
     match rest.len() {
-        0 => {},
+        0 => {ControlFlow::Break(())},
         _ => {
-            let command_array = rest
-                .split(|&x| x == "|")
-                .map(|chunk| chunk.to_vec())
-                .collect::<Vec<Vec<&str>>>();
+                if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-            match command_array.len() {
-                1 => {
-                        if let Some(_executable_path) = is_executable_available(rest[0]) { 
+                    let stdout = if is_last_command {Stdio::inherit() } else {Stdio::piped() };
 
-                        let redirs: Vec<(usize, &&str)>= rest
-                            .into_iter()
-                            .enumerate()
-                            .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
-                            .collect();
+                    let mut command = Command::new(rest[0]);
+                    let args = if background && is_last_command {
+                        &rest[1..rest.len() - 1]
+                    } else {
+                        &rest[1..]
+                    };
+                    command.args(args);
+                    command.stdout(stdout);
 
-                        let args: &[&str] = match redirs.first() {
-                            Some(&(index, _redirector)) => &rest[1..index],
-                            None => &rest[1..],
-                        };
-                        match args.last() == Some(&"&") {
-                            true => {
-                                if let Ok(output) = Command::new(rest[0])
-                                    .args(&args[..args.len() - 1])
-                                    .spawn() {
-                                        let job_number = shell.next_job_number;
-                                        let pid = output.id();
-                                        println!("[{}] {}", job_number, pid);
-                                        shell.jobs.push(Job {
-                                            job_number,
-                                            pid,
-                                            output: output,
-                                            command: rest.join(" ").to_string(),
-                                            status: JobStatus::Running,
-                                        });
+                    if let Some(stdout) = state.previous_external_stdout.take() {
+                        command.stdin(stdout);
+                    } else if let Some(_) = state.previous_builtin_output {
+                        command.stdin(Stdio::piped());
+                    } else {
+                        command.stdin(Stdio::inherit());
+                    }
 
-                                }else { println!("Could not run command {}", rest[0]) }   
-                            },
-                            false => {
-                                if let Ok(output) = Command::new(rest[0])
-                                    .args(args)
-                                    .output() {
-                                        
-                                        logger(rest, redirs, &output.stdout, &output.stderr);
-                                }else { println!("Could not run command {}", rest[0]) }   
+                    if let Ok(mut child) = command.spawn() {
+                        
+                        if let Some(builtin_text) = state.previous_builtin_output.take() {
+                            if let Some(mut child_stdin) = child.stdin.take() {
+                                let _ = child_stdin.write_all(builtin_text.as_bytes());
                             }
                         }
 
-                                
-                        
-                    }else {
-                        println!("{}: command not found",rest[0])
-                    }
-                }
-                _ => {
-                    let mut prev_command_stdout: Option<Child>= None;
+                        if is_last_command {
+                            if background {
+                                let job_number = shell.next_job_number;
+                                let pid = child.id();
+                                shell.jobs.push(Job {
+                                    job_number,
+                                    pid,
+                                    output: child,
+                                    command: rest.join(" "),
+                                    status: JobStatus::Running
+                                });
+                                println!("[{}] {}", job_number, pid);
+                            } else {
 
-                    let last_index = command_array.len().checked_sub(1);
-
-                    for (i, command ) in command_array.iter().enumerate() {
-                        if let Some(_executable_path) = is_executable_available(command[0]) { 
-                            let stdin = if i == 0 {Stdio::inherit()} else {Stdio::from(prev_command_stdout.take().unwrap().stdout.unwrap())};
-                            let stdout = if i == last_index.unwrap() {Stdio::inherit()} else {Stdio::piped()};
-                            if let Ok(output) = Command::new(command[0])
-                                .args(&command[1..])
-                                .stdin(stdin)
-                                .stdout(stdout)
-                                .spawn() {
-                                    prev_command_stdout = Some(output);
-                                } else {
-                                    println!("Error occured while executing {}", command[0]);
-                                    break;
+                                for mut child in children.drain(..) {
+                                    let _ = child.wait();
                                 }
-
-                        }else {
-                            println!("{}: command not found",rest[0]);
-                            break;
+                                if let Ok(result) = child.wait_with_output() {
+                                    let output = String::from_utf8_lossy(&result.stdout);
+                                    print!("{}", output);
+                                }
+                            }
+                        }  else {
+                            state.previous_external_stdout = child.stdout.take();
+                            state.previous_builtin_output = None;
+                            children.push(child);
                         } 
-                    }
-                    let output = prev_command_stdout.unwrap();
-                    let output = output.wait_with_output().unwrap();
+                        
+                        
+                        ControlFlow::Continue(())
+                        } else {
+                            println!("Error occured while executing {}", rest[0]);
+                            ControlFlow::Break(())
+                        }
 
-                    let result = String::from_utf8_lossy(&output.stdout);
+                }else {
+                    println!("{}: command not found",rest[0]);
+                    ControlFlow::Break(())
 
-                    print!("{}", result)
-                }
-            }
-
+                } 
             
         }
     }
