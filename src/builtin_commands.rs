@@ -4,16 +4,27 @@ use std::process::{Child, Stdio};
 use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
+use crate::shell::logger;
 use crate::{Job, JobStatus, PipelineState, Shell};
 use crate::{utils::{change_dir, is_executable_available}};
 
 pub fn echo_handler(rest: &[&str], state: &mut PipelineState, is_last_command: bool) {
-    let mut output = rest.join(" ");
-    output.push('\n');
+    let redirs: Vec<(usize, &&str)>= rest
+            .into_iter()
+            .enumerate()
+            .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>"  || **value == "2>>")
+            .collect();
+        let args: &[&str] = match redirs.first() {
+            Some(redirs) => &rest[..redirs.0],
+            None => &rest,
+        };
+        let mut args = args.join(" ").into_bytes();
+        args.push(b'\n');
+
     if is_last_command {
-        print!("{}", output);
+        logger(rest, redirs, &args, &[]);
     } else {
-        state.previous_builtin_output = Some(output);
+        state.previous_builtin_output = Some(String::from_utf8_lossy(&args).into_owned());
         state.previous_external_stdout = None;
     }
 }
@@ -82,11 +93,23 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
 
                     let stdout = if is_last_command {Stdio::inherit() } else {Stdio::piped() };
 
+                    let redirs: Vec<(usize, &&str)>= rest
+                        .into_iter()
+                        .enumerate()
+                        .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
+                        .collect();
+
+                    let args = match redirs.first() {
+                        Some(&(index, _redirector)) => &rest[1..index],
+                        None => &rest[1..]
+                    };
+
+
                     let mut command = Command::new(rest[0]);
                     let args = if background && is_last_command {
-                        &rest[1..rest.len() - 1]
+                        &args[..rest.len().saturating_sub(1)]
                     } else {
-                        &rest[1..]
+                        &args[..]
                     };
                     command.args(args);
                     command.stdout(stdout);
@@ -125,8 +148,7 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
                                     let _ = child.wait();
                                 }
                                 if let Ok(result) = child.wait_with_output() {
-                                    let output = String::from_utf8_lossy(&result.stdout);
-                                    print!("{}", output);
+                                    logger(rest, redirs, &result.stdout, &result.stderr);
                                 }
                             }
                         }  else {

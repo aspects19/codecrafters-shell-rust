@@ -40,10 +40,10 @@ pub fn logger(rest: &[&str], redirs: Vec<(usize, &&str)>, result: &[u8], error: 
             }
             
             if !log_source.is_empty()  {
-                println!("{}", String::from_utf8_lossy(&log_source).trim());
+                print!("{}", String::from_utf8_lossy(&log_source).trim());
             }
         }
         
-    }else { println!("{}", String::from_utf8_lossy(&result).trim()) };
+    }else { print!("{}", String::from_utf8_lossy(&result).trim()) };
         
 }
