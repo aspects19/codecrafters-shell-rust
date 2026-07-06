@@ -63,7 +63,7 @@ fn main() -> Result<()>{
         print!("$ ");
         io::stdout().flush()?;
 
-        let input = read_line(&available_bins, &completer)?;
+        let input = read_line(&available_bins, &completer, &history)?;
         history.push(input.clone());
 
         let command_array = command_parser(input);

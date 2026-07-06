@@ -8,12 +8,13 @@ use crate::multifile_matcher::process_completion;
 use crate::shell::RawMode;
 
 
-pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, String>) -> io::Result<String> {
+pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, String>, history: &Vec<String>) -> io::Result<String> {
     let _enable_raw_mode = RawMode::enable()?;
     let mut buffer = String::new();
     let mut stdout = io::stdout();
     let mut stdin = io::stdin().bytes();
     let mut tab_pressed = false;
+    let mut hist_index = history.len().checked_sub(1);
 
     loop {
         if let Some(Ok(byte)) = stdin.next() {
@@ -22,6 +23,18 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                     write!(stdout, "\r\n")?;
                     stdout.flush()?;
                     break;
+                },
+                b'\x1b' => {
+                    if let (Some(Ok(b'[')), Some(Ok(b'A'))) = (stdin.next(), stdin.next()) {
+                        if hist_index.is_some() {
+                            let command = &history[hist_index.unwrap()];
+                            buffer.clear();
+                            buffer.push_str(command);
+                            write!(stdout, "\r\x1B[K$ {}", command)?;
+                            stdout.flush()?;
+                            hist_index = hist_index.unwrap().checked_sub(1);
+                        }
+                    }
                 },
                 127 => {
                     if !buffer.is_empty() {
