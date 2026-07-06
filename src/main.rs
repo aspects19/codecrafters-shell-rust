@@ -88,7 +88,7 @@ fn main() -> Result<()>{
                 ["exit"] => break 'outer,
                 ["echo", rest @ ..] => echo_handler(rest, &mut state, is_last_command),
                 ["type"] => println!("type"),
-                ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs") ] => println!("{} is a shell builtin", other),
+                ["type", other @ ("echo" | "exit" | "type" | "pwd" | "cd" | "complete" | "jobs" | "history") ] => println!("{} is a shell builtin", other),
                 ["pwd"] => println!("{}", env::current_dir()?.display()),
                 ["cd", path @ ..] => cd_handler(path),
                 ["jobs"] => jobs_handler( &mut shell),
