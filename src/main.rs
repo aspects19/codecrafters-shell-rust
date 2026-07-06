@@ -12,7 +12,7 @@ use std::ops::ControlFlow;
 use std::process::{Child, ChildStdout};
 use anyhow::{Ok, Result};
 
-use crate::builtin_commands::{bins_array, complete_handler, echo_handler, jobs_handler, jobs_reaper, user_bin_type_handler, bins_command_handler};
+use crate::builtin_commands::{bins_array, bins_command_handler, complete_handler, echo_handler, history_handler, jobs_handler, jobs_reaper, user_bin_type_handler};
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
@@ -56,6 +56,7 @@ fn main() -> Result<()>{
         next_job_number: 0,
         jobs: Vec::new()
     };
+    let mut history: Vec<String> = Vec::new();
 
     'outer :loop {
         jobs_reaper(&mut shell);
@@ -63,6 +64,8 @@ fn main() -> Result<()>{
         io::stdout().flush()?;
 
         let input = read_line(&available_bins, &completer)?;
+        history.push(input.clone());
+
         let command_array = command_parser(input);
 
         let mut children = Vec::new();
@@ -92,6 +95,7 @@ fn main() -> Result<()>{
                 ["pwd"] => println!("{}", env::current_dir()?.display()),
                 ["cd", path @ ..] => cd_handler(path),
                 ["jobs"] => jobs_handler( &mut shell),
+                ["history"] => history_handler(&history),
                 ["type", other @ ..] => user_bin_type_handler(other),
                 ["complete", rest @ ..] => complete_handler(rest, &mut completer),
                 [rest @..]=> match bins_command_handler(rest, &mut shell, &mut state, is_last_command, &mut children, background) {

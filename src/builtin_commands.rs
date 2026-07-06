@@ -301,3 +301,9 @@ pub fn jobs_reaper(shell: &mut Shell) {
     }
     shell.next_job_number = min_job_number;
 }
+
+pub fn history_handler(history: &[String]) {
+    for (index, command) in history.iter().enumerate() {
+        println!("{}  {}", index + 1, command);
+    }
+}
