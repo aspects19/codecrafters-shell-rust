@@ -180,7 +180,7 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
 
                 }else {
                     println!("{}: command not found",rest[0]);
-                    ControlFlow::Break(())
+                    ControlFlow::Continue(())
 
                 } 
             
