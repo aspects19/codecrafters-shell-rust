@@ -302,8 +302,22 @@ pub fn jobs_reaper(shell: &mut Shell) {
     shell.next_job_number = min_job_number;
 }
 
-pub fn history_handler(history: &[String]) {
-    for (index, command) in history.iter().enumerate() {
+pub fn history_handler(history: &[String], count: &[&str]) {
+    let limit = count
+        .first()
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or_else(|| history.len());
+
+    let commands_to_display = history
+        .iter()
+        .enumerate()
+        .rev()
+        .take(limit)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev();
+
+    for (index, command) in commands_to_display {
         println!("{}  {}", index + 1, command);
     }
 }

@@ -95,7 +95,7 @@ fn main() -> Result<()>{
                 ["pwd"] => println!("{}", env::current_dir()?.display()),
                 ["cd", path @ ..] => cd_handler(path),
                 ["jobs"] => jobs_handler( &mut shell),
-                ["history"] => history_handler(&history),
+                ["history", count@..] => history_handler(&history, count),
                 ["type", other @ ..] => user_bin_type_handler(other),
                 ["complete", rest @ ..] => complete_handler(rest, &mut completer),
                 [rest @..]=> match bins_command_handler(rest, &mut shell, &mut state, is_last_command, &mut children, background) {
