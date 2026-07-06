@@ -91,7 +91,7 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
         _ => {
                 if let Some(_executable_path) = is_executable_available(rest[0]) { 
 
-                    let stdout = if is_last_command {Stdio::inherit() } else {Stdio::piped() };
+                    
 
                     let redirs: Vec<(usize, &&str)>= rest
                         .into_iter()
@@ -99,20 +99,34 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
                         .filter(|(_, value)| **value == ">" || **value == "1>" || **value == "2>" || **value == ">>" || **value == "1>>" || **value == "2>>")
                         .collect();
 
+                    let has_redirs = !redirs.is_empty();
+
+                    let stdout_config = if is_last_command && !has_redirs {
+                        Stdio::inherit() 
+                    } else {
+                        Stdio::piped() 
+                    };
+
+                    let stderr_config = if has_redirs {
+                        Stdio::piped()
+                    } else {
+                        Stdio::inherit()
+                    };
+
                     let args = match redirs.first() {
                         Some(&(index, _redirector)) => &rest[1..index],
                         None => &rest[1..]
                     };
 
-
                     let mut command = Command::new(rest[0]);
                     let args = if background && is_last_command {
-                        &args[..rest.len().saturating_sub(1)]
+                        &args.split_last().unwrap_or((&"", &[])).1
                     } else {
                         &args[..]
                     };
                     command.args(args);
-                    command.stdout(stdout);
+                    command.stdout(stdout_config);
+                    command.stderr(stderr_config);
 
                     if let Some(stdout) = state.previous_external_stdout.take() {
                         command.stdin(stdout);
