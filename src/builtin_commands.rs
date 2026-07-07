@@ -4,7 +4,10 @@ use std::process::{Child, Stdio};
 use std::{env, path::Path, process:: Command};
 use std::collections::{HashMap, HashSet};
 
+// use anyhow::Ok;
+
 use crate::shell::logger;
+use crate::utils::load_history_from_file;
 use crate::{Job, JobStatus, PipelineState, Shell};
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -302,22 +305,36 @@ pub fn jobs_reaper(shell: &mut Shell) {
     shell.next_job_number = min_job_number;
 }
 
-pub fn history_handler(history: &[String], count: &[&str]) {
-    let limit = count
-        .first()
-        .and_then(|s| s.parse::<usize>().ok())
-        .unwrap_or_else(|| history.len());
+pub fn history_handler(history: &mut Vec<String>, rest: &[&str]) -> anyhow::Result<()> {
+    match rest.first() {
+        Some(&"-r") => {
+            if let Some(history_file) = rest.get(1) {
+                load_history_from_file(*history_file, history)?;
+                Ok(())
+            } else {
+                anyhow::bail!("history: missing file operand after '-r'");
+            }
+        }
+        Some(_) | None => {
+            let limit = rest
+                .first()
+                .and_then(|s| s.parse::<usize>().ok())
+                .unwrap_or_else(|| history.len());
 
-    let commands_to_display = history
-        .iter()
-        .enumerate()
-        .rev()
-        .take(limit)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev();
+            let commands_to_display = history
+                .iter()
+                .enumerate()
+                .rev()
+                .take(limit)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev();
 
-    for (index, command) in commands_to_display {
-        println!("{}  {}", index + 1, command);
-    }
+            for (index, command) in commands_to_display {
+                println!("{}  {}", index + 1, command);
+            }
+            Ok(())
+        }
+    } 
+    
 }
