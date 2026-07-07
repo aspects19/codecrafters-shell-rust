@@ -1,4 +1,4 @@
-use std::{env, fs::File, io::{self, BufReader, Read}, path::{Path, PathBuf}};
+use std::{env, fs::File, io::{self, BufReader, BufWriter, Read}, path::{Path, PathBuf}};
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 
@@ -54,5 +54,15 @@ pub fn load_history_from_file(file_name: &str, history: &mut Vec<String>) ->anyh
     for line in contents.lines() {
         history.push(line.trim().into());
     }
+    Ok(())
+}
+
+pub fn save_history_to_file(file_name: &str, history: &[String]) -> anyhow::Result<()> {
+    let file = File::create(file_name)?;
+    let mut buffer = BufWriter::new(file);
+    for command in history {
+        writeln!(buffer, "{}", command)?;
+    }
+    buffer.flush()?;
     Ok(())
 }

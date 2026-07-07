@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 // use anyhow::Ok;
 
 use crate::shell::logger;
-use crate::utils::load_history_from_file;
+use crate::utils::{load_history_from_file, save_history_to_file};
 use crate::{Job, JobStatus, PipelineState, Shell};
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -313,6 +313,14 @@ pub fn history_handler(history: &mut Vec<String>, rest: &[&str]) -> anyhow::Resu
                 Ok(())
             } else {
                 anyhow::bail!("history: missing file operand after '-r'");
+            }
+        }
+        Some(&"-w") => {
+            if let Some(history_file) = rest.get(1) {
+                save_history_to_file(*history_file, history)?;
+                Ok(())
+            } else {
+                anyhow::bail!("history: missing file operand after '-w'");
             }
         }
         Some(_) | None => {
