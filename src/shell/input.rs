@@ -3,6 +3,7 @@ use std::path::Path;
 use std::process::Command;
 use std::{collections::HashMap, io};
 use std::io::{Read, Write};
+use std::cmp::min;
 
 use crate::multifile_matcher::process_completion;
 use crate::shell::RawMode;
@@ -14,7 +15,7 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
     let mut stdout = io::stdout();
     let mut stdin = io::stdin().bytes();
     let mut tab_pressed = false;
-    let mut hist_index = history.len().checked_sub(1);
+    let mut hist_index = Some(history.len());
 
     loop {
         if let Some(Ok(byte)) = stdin.next() {
@@ -25,16 +26,42 @@ pub fn read_line(commands_array: &Vec<String>, completer: &HashMap<String, Strin
                     break;
                 },
                 b'\x1b' => {
-                    if let (Some(Ok(b'[')), Some(Ok(b'A'))) = (stdin.next(), stdin.next()) {
-                        if hist_index.is_some() {
-                            let command = &history[hist_index.unwrap()];
-                            buffer.clear();
-                            buffer.push_str(command);
-                            write!(stdout, "\r\x1B[K$ {}", command)?;
-                            stdout.flush()?;
-                            hist_index = hist_index.unwrap().checked_sub(1);
-                        }
+                    if let Some(Ok(b'[')) = stdin.next() {
+                        match stdin.next() {
+                            Some(Ok(b'A')) => {
+                                hist_index = hist_index.unwrap_or(0).checked_sub(1);
+                                if hist_index.is_some() {
+                                    let command = &history[hist_index.unwrap()];
+                                    buffer.clear();
+                                    buffer.push_str(command);
+                                    write!(stdout, "\r\x1B[K$ {}", command)?;
+                                    stdout.flush()?;
+                                    
+                                }
+                            }
+                            Some(Ok(b'B')) => {
+                                let largest_index = history.len().saturating_sub(1);
+                                hist_index = if hist_index.is_some() {
+                                    Some(min(hist_index.unwrap() + 1, largest_index))
+                                } else {
+                                    Some(1)
+                                };
+
+                                buffer.clear();
+                                
+                                if hist_index.unwrap() <= largest_index {
+                                    let command = &history[hist_index.unwrap()];
+                                    buffer.push_str(command);
+                                    write!(stdout, "\r\x1B[K$ {}", command)?;
+                                }  else {
+                                    write!(stdout, "\r\x1B[K$ ")?;
+                                }
+                                stdout.flush()?;
+                            }
+                            _ => {}
                     }
+                    }
+
                 },
                 127 => {
                     if !buffer.is_empty() {
