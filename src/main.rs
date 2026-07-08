@@ -59,6 +59,13 @@ fn main() -> Result<()>{
     let mut history: Vec<String> = Vec::new();
     let mut appended_count: usize = 0;
 
+    if let Some(history_file) = env::var_os("HISTFILE") {
+        let history_file_str = history_file.to_string_lossy();
+        if let Err(e) = utils::load_history_from_file(&history_file_str, &mut history) {
+            eprintln!("Failed to load history from file {}: {}", history_file_str, e);
+        }
+    }
+
     'outer :loop {
         jobs_reaper(&mut shell);
         print!("$ ");
