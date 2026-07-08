@@ -113,7 +113,7 @@ fn main() -> Result<()>{
         }
     }
     if let std::result::Result::Ok(history_file) = history_file {
-        let _ = utils::save_history_to_file(&history_file, &mut history, true, &mut appended_count);
+        let _ = utils::save_history_to_file(&history_file, &mut history, false, &mut appended_count);
     }
     Ok(())
 }
