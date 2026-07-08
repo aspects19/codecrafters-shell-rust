@@ -305,7 +305,7 @@ pub fn jobs_reaper(shell: &mut Shell) {
     shell.next_job_number = min_job_number;
 }
 
-pub fn history_handler(history: &mut Vec<String>, rest: &[&str]) -> anyhow::Result<()> {
+pub fn history_handler(history: &mut Vec<String>, rest: &[&str], appended_count: &mut usize) -> anyhow::Result<()> {
     match rest.first() {
         Some(&"-r") => {
             if let Some(history_file) = rest.get(1) {
@@ -317,10 +317,18 @@ pub fn history_handler(history: &mut Vec<String>, rest: &[&str]) -> anyhow::Resu
         }
         Some(&"-w") => {
             if let Some(history_file) = rest.get(1) {
-                save_history_to_file(*history_file, history)?;
+                save_history_to_file(*history_file, history, false, appended_count)?;
                 Ok(())
             } else {
                 anyhow::bail!("history: missing file operand after '-w'");
+            }
+        }
+        Some(&"-a") => {
+            if let Some(history_file) = rest.get(1) {
+                save_history_to_file(*history_file, history, true, appended_count)?;
+                Ok(())
+            } else {
+                anyhow::bail!("history: missing file operand after '-a'");
             }
         }
         Some(_) | None => {

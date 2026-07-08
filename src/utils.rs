@@ -57,12 +57,23 @@ pub fn load_history_from_file(file_name: &str, history: &mut Vec<String>) ->anyh
     Ok(())
 }
 
-pub fn save_history_to_file(file_name: &str, history: &[String]) -> anyhow::Result<()> {
-    let file = File::create(file_name)?;
+pub fn save_history_to_file(file_name: &str, history: &[String], append: bool, appended_count: &mut usize) -> anyhow::Result<()> {
+    let file = File::options()
+        .append(append)
+        .create(true)
+        .write(true)
+        .truncate(!append)
+        .open(file_name)?;
+    
     let mut buffer = BufWriter::new(file);
-    for command in history {
+
+    let start_index = if append { *appended_count } else { 0 };
+    
+    for  command in history.iter().skip(start_index) {
         writeln!(buffer, "{}", command)?;
     }
+    *appended_count = history.len();
+    
     buffer.flush()?;
     Ok(())
 }
