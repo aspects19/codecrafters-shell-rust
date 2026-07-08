@@ -59,11 +59,10 @@ fn main() -> Result<()>{
     let mut history: Vec<String> = Vec::new();
     let mut appended_count: usize = 0;
 
-    if let Some(history_file) = env::var_os("HISTFILE") {
-        let history_file_str = history_file.to_string_lossy();
-        if let Err(e) = utils::load_history_from_file(&history_file_str, &mut history) {
-            eprintln!("Failed to load history from file {}: {}", history_file_str, e);
-        }
+    let history_file = env::var("HISTFILE");
+
+    if let std::result::Result::Ok(history_file) = history_file.as_ref() {
+        let _ = utils::load_history_from_file(&history_file, &mut history);
     }
 
     'outer :loop {
@@ -112,6 +111,9 @@ fn main() -> Result<()>{
                 },
             }
         }
+    }
+    if let std::result::Result::Ok(history_file) = history_file {
+        let _ = utils::save_history_to_file(&history_file, &mut history, true, &mut appended_count);
     }
     Ok(())
 }
