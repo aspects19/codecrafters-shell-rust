@@ -354,3 +354,12 @@ pub fn history_handler(history: &mut Vec<String>, rest: &[&str], appended_count:
     } 
     
 }
+
+pub fn declare_handler( rest: &[&str]) {
+    if rest.get(0) == Some(&"-p") {
+        if let Some(value) = rest.get(1) {
+            println!("declare: {}: not found", value);
+        } 
+    }
+    
+}
