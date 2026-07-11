@@ -60,6 +60,7 @@ fn main() -> Result<()>{
     let mut appended_count: usize = 0;
 
     let history_file = env::var("HISTFILE");
+    let mut declarations = HashMap::new();
 
     if let std::result::Result::Ok(history_file) = history_file.as_ref() {
         let _ = utils::load_history_from_file(&history_file, &mut history);
@@ -103,7 +104,7 @@ fn main() -> Result<()>{
                 ["cd", path @ ..] => cd_handler(path),
                 ["jobs"] => jobs_handler( &mut shell),
                 ["history", rest@..] => history_handler(&mut history, rest, &mut appended_count)?,
-                ["declare", rest @ ..] => declare_handler(rest),
+                ["declare", rest @ ..] => declare_handler(rest, &mut declarations),
                 ["type", other @ ..] => user_bin_type_handler(other),
                 ["complete", rest @ ..] => complete_handler(rest, &mut completer),
                 [rest @..]=> match bins_command_handler(rest, &mut shell, &mut state, is_last_command, &mut children, background) {

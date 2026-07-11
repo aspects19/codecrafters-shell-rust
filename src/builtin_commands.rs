@@ -355,11 +355,25 @@ pub fn history_handler(history: &mut Vec<String>, rest: &[&str], appended_count:
     
 }
 
-pub fn declare_handler( rest: &[&str]) {
-    if rest.get(0) == Some(&"-p") {
-        if let Some(value) = rest.get(1) {
-            println!("declare: {}: not found", value);
-        } 
+pub fn declare_handler( rest: &[&str], declarations: &mut HashMap<String, String>) {
+    match rest.len() {
+        0 => {}
+        _ => {
+            if rest[0] == ("-p") {
+                if let Some(key) = rest.get(1) {
+                    if let Some(value) = declarations.get(*key) {
+                        println!("declare -- {}=\"{}\"", key, value);
+                    } else {
+                        println!("declare: {}: not found", key);
+                    }
+                }
+
+            }
+
+            if let Some((key, value)) = rest[0].split_once('=') {
+                declarations.insert(key.to_string(), value.to_string());
+            }
+        }
     }
     
 }
