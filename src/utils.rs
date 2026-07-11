@@ -1,4 +1,4 @@
-use std::{env, fs::File, io::{self, BufReader, BufWriter, Read}, path::{Path, PathBuf}};
+use std::{collections::HashMap, env, fs::File, io::{self, BufReader, BufWriter, Read}, path::{Path, PathBuf}};
 use std::io::Write;
 use std::os::unix::fs::PermissionsExt;
 
@@ -88,4 +88,12 @@ pub fn is_valid_variable_name(variable: &str) -> bool {
     }
 
     chars.all(|c| c.is_alphanumeric() || c == '_')
+}
+
+pub fn expand(key: &str, declarations: &mut HashMap<String, String>) -> String {
+    if let Some(value) = declarations.get(key) {
+        value.to_string()
+    } else { //TODO: Returning an Option may be better
+        "".to_string()
+    }
 }
