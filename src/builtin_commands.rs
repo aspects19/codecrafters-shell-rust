@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 // use anyhow::Ok;
 
 use crate::shell::logger;
-use crate::utils::{load_history_from_file, save_history_to_file};
+use crate::utils::{is_valid_variable_name, load_history_from_file, save_history_to_file};
 use crate::{Job, JobStatus, PipelineState, Shell};
 use crate::{utils::{change_dir, is_executable_available}};
 
@@ -371,7 +371,11 @@ pub fn declare_handler( rest: &[&str], declarations: &mut HashMap<String, String
             }
 
             if let Some((key, value)) = rest[0].split_once('=') {
-                declarations.insert(key.to_string(), value.to_string());
+                if is_valid_variable_name(key) {
+                    declarations.insert(key.to_string(), value.to_string());
+                }  else {
+                    println!("declare: `{}': not a valid identifier", rest[0])
+                }
             }
         }
     }

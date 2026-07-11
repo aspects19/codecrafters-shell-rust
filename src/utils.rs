@@ -77,3 +77,15 @@ pub fn save_history_to_file(file_name: &str, history: &[String], append: bool, a
     buffer.flush()?;
     Ok(())
 }
+
+pub fn is_valid_variable_name(variable: &str) -> bool {
+    let mut chars = variable.chars();
+
+    match chars.next() {
+        Some(c) if c == '_' || c.is_alphabetic() => {}
+        Some(_) => return false,
+        None => return false
+    }
+
+    chars.all(|c| c.is_alphanumeric() || c == '_')
+}
