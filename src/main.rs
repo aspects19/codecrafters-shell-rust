@@ -8,7 +8,6 @@ use core::fmt;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::env;
-use std::borrow::Cow;
 use std::ops::ControlFlow;
 use std::process::{Child, ChildStdout};
 use anyhow::{Ok, Result};
@@ -17,7 +16,6 @@ use crate::builtin_commands::{bins_array, bins_command_handler, complete_handler
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
-use crate::utils::expand;
 
 struct PipelineState{
     previous_external_stdout: Option<ChildStdout>,
@@ -76,7 +74,7 @@ fn main() -> Result<()>{
         let input = read_line(&available_bins, &completer, &history)?;
         history.push(input.clone());
 
-        let command_array = command_parser(input);
+        let command_array = command_parser(input, &mut declarations);
 
         let mut children = Vec::new();
 
@@ -92,21 +90,10 @@ fn main() -> Result<()>{
 
             let is_last_command = i == last_index;
 
-            let command  = command
+            let command: Vec<&str>  = command
                 .iter()
-                .map(|cmd| {
-                    if let Some(var_name) = cmd.strip_prefix('$') {
-                        Cow::Owned(expand(var_name, &mut declarations))
-                    }  else  {
-                        Cow::Borrowed(cmd.as_str())
-                    }
-                })
-                .collect::<Vec<Cow<str>>>(); 
-
-            let command = command
-                .iter()
-                .map(|cow| cow.as_ref())
-                .collect::<Vec<&str>>();
+                .map(|s| s.as_str())
+                .collect();  
 
             match command.as_slice() {
                 ["exit"] => break 'outer,

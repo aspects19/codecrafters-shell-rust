@@ -371,7 +371,7 @@ pub fn declare_handler( rest: &[&str], declarations: &mut HashMap<String, String
             }
 
             if let Some((key, value)) = rest[0].split_once('=') {
-                if is_valid_variable_name(key) {
+                if is_valid_variable_name(key ) {
                     declarations.insert(key.to_string(), value.to_string());
                 }  else {
                     println!("declare: `{}': not a valid identifier", rest[0])

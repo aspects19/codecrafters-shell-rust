@@ -79,15 +79,24 @@ pub fn save_history_to_file(file_name: &str, history: &[String], append: bool, a
 }
 
 pub fn is_valid_variable_name(variable: &str) -> bool {
+
     let mut chars = variable.chars();
 
     match chars.next() {
-        Some(c) if c == '_' || c.is_alphabetic() => {}
+        Some(c) if c.is_alphabetic() || c == '_' => {}
         Some(_) => return false,
         None => return false
     }
 
     chars.all(|c| c.is_alphanumeric() || c == '_')
+}
+
+pub fn is_valid_variable_char(variable: char, index: usize) -> bool {
+
+    match variable {
+        c if c == '_' || index == 1 && c.is_alphabetic() || index != 1 && c.is_alphanumeric() => true,
+        _ => false
+    }
 }
 
 pub fn expand(key: &str, declarations: &mut HashMap<String, String>) -> String {
