@@ -46,6 +46,8 @@ pub fn command_parser(command: String, declarations: &mut HashMap<String, String
                             if is_valid_variable_char(next_c, var_name.len()) {
                                 var_name.push(chars.next().unwrap());
                             } else {
+                                
+                                print!("[{}]", var_name);
                                 break;
                             }
                         }
@@ -53,7 +55,6 @@ pub fn command_parser(command: String, declarations: &mut HashMap<String, String
                         if var_name.is_empty() {
                             token.push('$');
                         } else {
-                            // Delegating variable expansion to the dedicated function
                             let expanded_value = expand(&var_name, declarations);
                             token.push_str(&expanded_value);
                         }
@@ -77,6 +78,14 @@ pub fn command_parser(command: String, declarations: &mut HashMap<String, String
                         let mut var_name = String::new();
                         
                         while let Some(&next_c) = chars.peek() {
+                            if next_c == '{' {
+                                let _ = chars.next().unwrap();
+                                continue;
+                            } 
+                            if next_c == '}' {
+                                let _ = chars.next().unwrap();
+                                break;
+                            }
                             if is_valid_variable_char(next_c, var_name.len()) {
                                 var_name.push(chars.next().unwrap());
                             } else {
@@ -87,7 +96,6 @@ pub fn command_parser(command: String, declarations: &mut HashMap<String, String
                         if var_name.is_empty() {
                             token.push('$');
                         } else {
-                            // Delegating variable expansion to the dedicated function
                             let expanded_value = expand(&var_name, declarations);
                             token.push_str(&expanded_value);
                         }
