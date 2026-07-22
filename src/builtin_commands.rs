@@ -153,7 +153,6 @@ pub fn bins_command_handler(rest: &[&str], shell: &mut Shell, state: &mut Pipeli
                                 let pid = child.id();
                                 shell.jobs.push(Job {
                                     job_number,
-                                    pid,
                                     output: child,
                                     command: rest.join(" "),
                                     status: JobStatus::Running

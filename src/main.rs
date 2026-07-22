@@ -16,7 +16,6 @@ use crate::builtin_commands::{bins_array, bins_command_handler, complete_handler
 use crate::builtin_commands::cd_handler;
 use crate::command_parser::command_parser;
 use crate::shell::read_line;
-use crate::utils::is_valid_variable_char;
 
 struct PipelineState{
     previous_external_stdout: Option<ChildStdout>,
@@ -44,7 +43,6 @@ struct Shell {
 
 struct Job {
     job_number: usize,
-    pid: u32,
     output: Child,
     command: String,
     status: JobStatus
